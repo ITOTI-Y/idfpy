@@ -7,8 +7,9 @@ Group: Refrigeration
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -1047,14 +1048,14 @@ class RefrigerationCompressorRack(IDFBaseModel):
             'note': 'Applicable only for Condenser Type = EvaporativlyCooled.',
         },
     )
-    evaporative_condenser_air_flow_rate: float | Literal['', 'Autocalculate'] | None = (
-        Field(
-            default='Autocalculate',
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'Applicable only for Condenser Type = EvaporativelyCooled. Used to calculate evaporative condenser water use.',
-            },
-        )
+    evaporative_condenser_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
+        default='Autocalculate',
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'Applicable only for Condenser Type = EvaporativelyCooled. Used to calculate evaporative condenser water use.',
+        },
     )
     basin_heater_capacity: float | None = Field(
         default=200.0,
@@ -1073,7 +1074,7 @@ class RefrigerationCompressorRack(IDFBaseModel):
         },
     )
     design_evaporative_condenser_water_pump_power: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(
         default=1000.0,
         json_schema_extra={

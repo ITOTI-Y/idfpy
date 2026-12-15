@@ -7,8 +7,9 @@ Group: Zone HVAC Controls and Thermostats
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel

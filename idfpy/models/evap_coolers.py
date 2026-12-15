@@ -7,8 +7,9 @@ Group: Evaporative Coolers
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -37,11 +38,11 @@ class EvaporativeCoolerDirectCelDekPad(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    direct_pad_area: float | Literal['', 'Autosize'] | None = Field(
+    direct_pad_area: Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None = Field(
         default='Autosize', json_schema_extra={'units': 'm2'}
     )
-    direct_pad_depth: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm'}
+    direct_pad_depth: Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None = (
+        Field(default='Autosize', json_schema_extra={'units': 'm'})
     )
     recirculating_water_pump_power_consumption: float = Field(
         ..., json_schema_extra={'units': 'W'}
@@ -108,17 +109,17 @@ class EvaporativeCoolerDirectResearchSpecial(IDFBaseModel):
             'note': 'this curve modifies the design effectiveness in the previous field by multiplying the value by the result of this curve. The effectiveness flow modifier curve is a function of flow fraction. Flow f...',
         },
     )
-    primary_air_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
-    recirculating_water_pump_design_power: float | Literal['', 'Autosize'] | None = (
-        Field(
-            default='Autosize',
-            json_schema_extra={
-                'units': 'W',
-                'note': 'This is the design water pump or spray for evaporation at the primary air design air flow rates and cooler design effectiveness',
-            },
-        )
+    primary_air_design_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
+    recirculating_water_pump_design_power: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
+        default='Autosize',
+        json_schema_extra={
+            'units': 'W',
+            'note': 'This is the design water pump or spray for evaporation at the primary air design air flow rates and cooler design effectiveness',
+        },
     )
     water_pump_power_sizing_factor: float | None = Field(
         default=90.0,
@@ -232,11 +233,11 @@ class EvaporativeCoolerIndirectCelDekPad(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    direct_pad_area: float | Literal['', 'Autosize'] | None = Field(
+    direct_pad_area: Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None = Field(
         default='Autosize', json_schema_extra={'units': 'm2'}
     )
-    direct_pad_depth: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm'}
+    direct_pad_depth: Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None = (
+        Field(default='Autosize', json_schema_extra={'units': 'm'})
     )
     recirculating_water_pump_power_consumption: float = Field(
         ..., json_schema_extra={'units': 'W'}
@@ -360,9 +361,9 @@ class EvaporativeCoolerIndirectResearchSpecial(IDFBaseModel):
             'note': 'this curve modifies the pump power in the previous field by multiplying the design power by the result of this curve. x = ff = flow fraction on the secondary side, secondary air flow rate during op...',
         },
     )
-    secondary_air_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    secondary_air_design_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     secondary_air_flow_scaling_factor: float | None = Field(
         default=1.0,
         json_schema_extra={
@@ -393,9 +394,9 @@ class EvaporativeCoolerIndirectResearchSpecial(IDFBaseModel):
     )
     primary_air_inlet_node_name: str = Field(...)
     primary_air_outlet_node_name: str = Field(...)
-    primary_air_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    primary_air_design_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     dewpoint_effectiveness_factor: float | None = Field(default=None, ge=0.0)
     secondary_air_inlet_node_name: str = Field(...)
     secondary_air_outlet_node_name: str = Field(...)

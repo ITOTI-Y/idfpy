@@ -7,8 +7,9 @@ Group: Condenser Equipment and Heat Exchangers
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -283,24 +284,28 @@ class CoolingTowerSingleSpeed(IDFBaseModel):
     water_outlet_node_name: str = Field(
         ..., json_schema_extra={'note': 'Name of tower water outlet node'}
     )
-    design_water_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Leave field blank if tower performance input method is NominalCapacity',
-        },
+    design_water_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Leave field blank if tower performance input method is NominalCapacity',
+            },
+        )
     )
-    design_air_flow_rate: float | Literal['Autosize'] = Field(
+    design_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
-    design_fan_power: float | Literal['Autosize'] = Field(
+    design_fan_power: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'This is the fan motor electric input power',
         },
     )
-    design_u_factor_times_area_value: float | Literal['Autosize'] | None = Field(
+    design_u_factor_times_area_value: (
+        Annotated[float, Le(2100000.0), Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W/K',
@@ -308,7 +313,7 @@ class CoolingTowerSingleSpeed(IDFBaseModel):
         },
     )
     free_convection_regime_air_flow_rate: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(default=0.0, json_schema_extra={'units': 'm3/s'})
     free_convection_regime_air_flow_rate_sizing_factor: float | None = Field(
         default=0.1,
@@ -319,7 +324,7 @@ class CoolingTowerSingleSpeed(IDFBaseModel):
         },
     )
     free_convection_regime_u_factor_times_area_value: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0), Le(300000.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(default=0.0, json_schema_extra={'units': 'W/K'})
     free_convection_u_factor_times_area_value_sizing_factor: float | None = Field(
         default=0.1,
@@ -348,7 +353,9 @@ class CoolingTowerSingleSpeed(IDFBaseModel):
             'note': 'Nominal tower capacity with entering water at 35C (95F), leaving water at 29.44C (85F), entering air at 25.56C (78F) wet-bulb temperature and 35C (95F) dry-bulb temperature. Design water flow rate ...',
         },
     )
-    free_convection_capacity: float | Literal['Autocalculate'] | None = Field(
+    free_convection_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -379,14 +386,18 @@ class CoolingTowerSingleSpeed(IDFBaseModel):
             'note': "Enter the tower's design inlet air wet-bulb temperature",
         },
     )
-    design_approach_temperature: float | Literal['', 'Autosize'] | None = Field(
+    design_approach_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'deltaC',
             'note': 'Enter the approach temperature corresponding to the design inlet air wet-bulb temperature and design range temperature. Design approach temp = outlet water temperature minus inlet air wet-bulb temp...',
         },
     )
-    design_range_temperature: float | Literal['', 'Autosize'] | None = Field(
+    design_range_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'deltaC',
@@ -538,33 +549,37 @@ class CoolingTowerTwoSpeed(IDFBaseModel):
     water_outlet_node_name: str = Field(
         ..., json_schema_extra={'note': 'Name of tower Water Outlet Node'}
     )
-    design_water_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Leave field blank if Tower Performance Input Method is NominalCapacity',
-        },
+    design_water_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Leave field blank if Tower Performance Input Method is NominalCapacity',
+            },
+        )
     )
-    high_fan_speed_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    high_fan_speed_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
-    high_fan_speed_fan_power: float | Literal['Autosize'] = Field(
+    high_fan_speed_fan_power: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'This is the fan motor electric input power at high speed',
         },
     )
-    high_fan_speed_u_factor_times_area_value: float | Literal['Autosize'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'W/K',
-                'note': 'Leave field blank if Tower Performance Input Method is NominalCapacity',
-            },
-        )
+    high_fan_speed_u_factor_times_area_value: (
+        Annotated[float, Le(2100000.0), Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'W/K',
+            'note': 'Leave field blank if Tower Performance Input Method is NominalCapacity',
+        },
     )
-    low_fan_speed_air_flow_rate: float | Literal['Autocalculate'] = Field(
+    low_fan_speed_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
@@ -579,12 +594,14 @@ class CoolingTowerTwoSpeed(IDFBaseModel):
             'note': 'This field is only used if the previous field is set to autocalculate.'
         },
     )
-    low_fan_speed_fan_power: float | Literal['Autocalculate'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'This is the fan motor electric input power at low speed',
-        },
+    low_fan_speed_fan_power: Annotated[float, Gt(0.0)] | Literal['Autocalculate'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'This is the fan motor electric input power at low speed',
+            },
+        )
     )
     low_fan_speed_fan_power_sizing_factor: float | None = Field(
         default=0.16,
@@ -594,14 +611,14 @@ class CoolingTowerTwoSpeed(IDFBaseModel):
             'note': 'This field is only used if the previous field is set to autocalculate.'
         },
     )
-    low_fan_speed_u_factor_times_area_value: float | Literal['Autocalculate'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'W/K',
-                'note': 'Leave field blank if tower Performance Input Method is NominalCapacity Low speed tower UA must be less than high speed tower UA Low speed tower UA must be greater than free convection tower UA',
-            },
-        )
+    low_fan_speed_u_factor_times_area_value: (
+        Annotated[float, Le(300000.0), Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'W/K',
+            'note': 'Leave field blank if tower Performance Input Method is NominalCapacity Low speed tower UA must be less than high speed tower UA Low speed tower UA must be greater than free convection tower UA',
+        },
     )
     low_fan_speed_u_factor_times_area_sizing_factor: float | None = Field(
         default=0.6,
@@ -612,7 +629,7 @@ class CoolingTowerTwoSpeed(IDFBaseModel):
         },
     )
     free_convection_regime_air_flow_rate: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(default=0.0, json_schema_extra={'units': 'm3/s'})
     free_convection_regime_air_flow_rate_sizing_factor: float | None = Field(
         default=0.1,
@@ -623,7 +640,7 @@ class CoolingTowerTwoSpeed(IDFBaseModel):
         },
     )
     free_convection_regime_u_factor_times_area_value: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0), Le(300000.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(
         default=0.0,
         json_schema_extra={
@@ -658,7 +675,9 @@ class CoolingTowerTwoSpeed(IDFBaseModel):
             'note': 'Nominal tower capacity with entering water at 35C (95F), leaving water at 29.44C (85F), entering air at 25.56C (78F) wet-bulb temperature and 35C (95F) dry-bulb temperature, with the tower fan oper...',
         },
     )
-    low_speed_nominal_capacity: float | Literal['Autocalculate'] | None = Field(
+    low_speed_nominal_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -673,7 +692,9 @@ class CoolingTowerTwoSpeed(IDFBaseModel):
             'note': 'This field is only used if the previous field is set to autocalculate'
         },
     )
-    free_convection_nominal_capacity: float | Literal['Autocalculate'] | None = Field(
+    free_convection_nominal_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -704,14 +725,18 @@ class CoolingTowerTwoSpeed(IDFBaseModel):
             'note': "Enter the tower's design inlet air wet-bulb temperature",
         },
     )
-    design_approach_temperature: float | Literal['', 'Autosize'] | None = Field(
+    design_approach_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'deltaC',
             'note': 'Enter the approach temperature corresponding to the design inlet air wet-bulb temperature and design range temperature. Design approach temp = outlet water temperature minus inlet air wet-bulb temp...',
         },
     )
-    design_range_temperature: float | Literal['', 'Autosize'] | None = Field(
+    design_range_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'deltaC',
@@ -907,21 +932,21 @@ class CoolingTowerVariableSpeed(IDFBaseModel):
             'note': 'Enter the range temperature corresponding to the design inlet air wet-bulb temperature and design approach temperature. Design range = inlet water temperature minus outlet water temperature at desi...',
         },
     )
-    design_water_flow_rate: float | Literal['Autosize'] = Field(
+    design_water_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'Water flow rate through the tower at design conditions',
         },
     )
-    design_air_flow_rate: float | Literal['Autosize'] = Field(
+    design_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'Design (maximum) air flow rate through the tower',
         },
     )
-    design_fan_power: float | Literal['Autosize'] = Field(
+    design_fan_power: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'W',
@@ -1130,14 +1155,16 @@ class CoolingTowerVariableSpeedMerkel(IDFBaseModel):
     heat_rejection_capacity_and_nominal_capacity_sizing_ratio: float | None = Field(
         default=1.25
     )
-    nominal_capacity: float | Literal['Autosize'] | None = Field(
+    nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
             'note': 'Nominal tower capacity with entering water at 35C (95F), leaving water at 29.44C (85F), entering air at 25.56C (78F) wet-bulb temperature and 35C (95F) dry-bulb temperature, with the tower fan oper...',
         },
     )
-    free_convection_nominal_capacity: float | Literal['Autocalculate'] | None = Field(
+    free_convection_nominal_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -1152,7 +1179,7 @@ class CoolingTowerVariableSpeedMerkel(IDFBaseModel):
             'note': 'This field is only used if the previous field is set to autocalculate'
         },
     )
-    design_water_flow_rate: float | Literal['Autosize'] = Field(
+    design_water_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     design_water_flow_rate_per_unit_of_nominal_capacity: float | None = Field(
@@ -1162,7 +1189,7 @@ class CoolingTowerVariableSpeedMerkel(IDFBaseModel):
             'note': 'This field is only used if the previous is set to autocalculate and performance input method is NominalCapacity',
         },
     )
-    design_air_flow_rate: float | Literal['Autocalculate'] = Field(
+    design_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autocalculate'] = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
@@ -1184,7 +1211,7 @@ class CoolingTowerVariableSpeedMerkel(IDFBaseModel):
             'note': 'Enter the minimum air flow rate ratio. This is typically determined by the variable speed drive that controls the fan motor speed. Valid entries are from 0.1 to 0.5.'
         },
     )
-    design_fan_power: float | Literal['Autocalculate'] = Field(
+    design_fan_power: Annotated[float, Gt(0.0)] | Literal['Autocalculate'] = Field(
         ...,
         json_schema_extra={
             'units': 'W',
@@ -1206,7 +1233,7 @@ class CoolingTowerVariableSpeedMerkel(IDFBaseModel):
         },
     )
     free_convection_regime_air_flow_rate: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(default=0.0, json_schema_extra={'units': 'm3/s'})
     free_convection_regime_air_flow_rate_sizing_factor: float | None = Field(
         default=0.1,
@@ -1226,7 +1253,7 @@ class CoolingTowerVariableSpeedMerkel(IDFBaseModel):
         },
     )
     free_convection_regime_u_factor_times_area_value: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0), Le(300000.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(
         default=0.0,
         json_schema_extra={
@@ -1279,14 +1306,18 @@ class CoolingTowerVariableSpeedMerkel(IDFBaseModel):
             'note': "Enter the tower's design inlet air wet-bulb temperature",
         },
     )
-    design_approach_temperature: float | Literal['', 'Autosize'] | None = Field(
+    design_approach_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'deltaC',
             'note': 'Enter the approach temperature corresponding to the design inlet air wet-bulb temperature and design range temperature. Design approach temp = outlet water temperature minus inlet air wet-bulb temp...',
         },
     )
-    design_range_temperature: float | Literal['', 'Autosize'] | None = Field(
+    design_range_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'deltaC',
@@ -1481,15 +1512,17 @@ class EvaporativeFluidCoolerSingleSpeed(IDFBaseModel):
     water_outlet_node_name: str = Field(
         ..., json_schema_extra={'note': 'Name of Fluid Cooler water outlet node'}
     )
-    design_air_flow_rate: float | Literal['Autosize'] = Field(
+    design_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
-    design_air_flow_rate_fan_power: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'This is the fan motor electric input power',
-        },
+    design_air_flow_rate_fan_power: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'This is the fan motor electric input power',
+            },
+        )
     )
     design_spray_water_flow_rate: float = Field(
         ..., gt=0.0, json_schema_extra={'units': 'm3/s'}
@@ -1520,7 +1553,7 @@ class EvaporativeFluidCoolerSingleSpeed(IDFBaseModel):
         },
     )
     design_air_flow_rate_u_factor_times_area_value: (
-        float | Literal['Autosize'] | None
+        Annotated[float, Le(2100000.0), Gt(0.0)] | Literal['Autosize'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -1528,12 +1561,14 @@ class EvaporativeFluidCoolerSingleSpeed(IDFBaseModel):
             'note': 'Only used for Performance Input Method = UFactorTimesAreaAndDesignWaterFlowRate; for other Performance Input Methods, this field is ignored.',
         },
     )
-    design_water_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Input value is ignored if fluid cooler Performance Input Method= StandardDesignCapacity.',
-        },
+    design_water_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Input value is ignored if fluid cooler Performance Input Method= StandardDesignCapacity.',
+            },
+        )
     )
     user_specified_design_capacity: float | None = Field(
         default=None,
@@ -1543,7 +1578,9 @@ class EvaporativeFluidCoolerSingleSpeed(IDFBaseModel):
             'note': 'Only used for Performance Input Method = UserSpecifiedDesignCapacity; for other Performance Input Methods, this field is ignored.',
         },
     )
-    design_entering_water_temperature: float | Literal['', 'Autosize'] | None = Field(
+    design_entering_water_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'C',
@@ -1647,17 +1684,19 @@ class EvaporativeFluidCoolerTwoSpeed(IDFBaseModel):
     water_outlet_node_name: str = Field(
         ..., json_schema_extra={'note': 'Name of fluid cooler water outlet node'}
     )
-    high_fan_speed_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    high_fan_speed_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
-    high_fan_speed_fan_power: float | Literal['Autosize'] = Field(
+    high_fan_speed_fan_power: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'This is the fan motor electric input power at high speed',
         },
     )
-    low_fan_speed_air_flow_rate: float | Literal['Autocalculate'] = Field(
+    low_fan_speed_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
@@ -1670,12 +1709,14 @@ class EvaporativeFluidCoolerTwoSpeed(IDFBaseModel):
             'note': 'This field is only used if the previous field is set to autocalculate'
         },
     )
-    low_fan_speed_fan_power: float | Literal['Autocalculate'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'This is the fan motor electric input power at low speed',
-        },
+    low_fan_speed_fan_power: Annotated[float, Gt(0.0)] | Literal['Autocalculate'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'This is the fan motor electric input power at low speed',
+            },
+        )
     )
     low_fan_speed_fan_power_sizing_factor: float | None = Field(
         default=0.16,
@@ -1711,7 +1752,9 @@ class EvaporativeFluidCoolerTwoSpeed(IDFBaseModel):
             'note': 'Standard design capacity with entering water at 35C (95F), leaving water at 29.44C (85F), entering air at 25.56C (78F) wet-bulb temperature and 35C (95F) dry-bulb temperature. Design water flow rat...',
         },
     )
-    low_speed_standard_design_capacity: float | Literal['Autocalculate'] | None = Field(
+    low_speed_standard_design_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -1724,23 +1767,23 @@ class EvaporativeFluidCoolerTwoSpeed(IDFBaseModel):
             'note': 'This field is only used if the previous field is set to autocalculate'
         },
     )
-    high_fan_speed_u_factor_times_area_value: float | Literal['Autosize'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'W/K',
-                'note': 'Only used for Performance Input Method = UFactorTimesAreaAndDesignWaterFlowRate; for other Performance Input Methods, this field is ignored.',
-            },
-        )
+    high_fan_speed_u_factor_times_area_value: (
+        Annotated[float, Le(2100000.0), Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'W/K',
+            'note': 'Only used for Performance Input Method = UFactorTimesAreaAndDesignWaterFlowRate; for other Performance Input Methods, this field is ignored.',
+        },
     )
-    low_fan_speed_u_factor_times_area_value: float | Literal['Autocalculate'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'W/K',
-                'note': 'Only used for Performance Input Method = UFactorTimesAreaAndDesignWaterFlowRate; for other input methods, this field is ignored. Low speed fluid cooler UA must be less than high speed fluid cooler UA',
-            },
-        )
+    low_fan_speed_u_factor_times_area_value: (
+        Annotated[float, Le(300000.0), Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'W/K',
+            'note': 'Only used for Performance Input Method = UFactorTimesAreaAndDesignWaterFlowRate; for other input methods, this field is ignored. Low speed fluid cooler UA must be less than high speed fluid cooler UA',
+        },
     )
     low_fan_speed_u_factor_times_area_sizing_factor: float | None = Field(
         default=0.6,
@@ -1748,12 +1791,14 @@ class EvaporativeFluidCoolerTwoSpeed(IDFBaseModel):
             'note': 'This field is only used if the previous field is set to autocalculate and the Performance Input Method is UFactorTimesAreaAndDesignWaterFlowRate'
         },
     )
-    design_water_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Input value is ignored if fluid cooler Performance Input Method= StandardDesignCapacity',
-        },
+    design_water_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Input value is ignored if fluid cooler Performance Input Method= StandardDesignCapacity',
+            },
+        )
     )
     high_speed_user_specified_design_capacity: float | None = Field(
         default=None,
@@ -1764,7 +1809,7 @@ class EvaporativeFluidCoolerTwoSpeed(IDFBaseModel):
         },
     )
     low_speed_user_specified_design_capacity: (
-        float | Literal['Autocalculate'] | None
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -1778,7 +1823,9 @@ class EvaporativeFluidCoolerTwoSpeed(IDFBaseModel):
             'note': 'This field is only used if the previous field is set to autocalculate'
         },
     )
-    design_entering_water_temperature: float | Literal['', 'Autosize'] | None = Field(
+    design_entering_water_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'C',
@@ -1887,7 +1934,7 @@ class FluidCoolerSingleSpeed(IDFBaseModel):
         },
     )
     design_air_flow_rate_u_factor_times_area_value: (
-        float | Literal['Autosize'] | None
+        Annotated[float, Le(2100000.0), Gt(0.0)] | Literal['Autosize'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -1924,18 +1971,20 @@ class FluidCoolerSingleSpeed(IDFBaseModel):
             'note': 'Design Entering Air Wet-bulb Temperature must be specified for both the performance input methods and its value must be less than Design Entering Air Temperature.',
         },
     )
-    design_water_flow_rate: float | Literal['Autosize'] = Field(
+    design_water_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
-    design_air_flow_rate: float | Literal['Autosize'] = Field(
+    design_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
-    design_air_flow_rate_fan_power: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'This is the fan motor electric input power',
-        },
+    design_air_flow_rate_fan_power: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'This is the fan motor electric input power',
+            },
+        )
     )
     outdoor_air_inlet_node_name: str | None = Field(
         default=None,
@@ -1964,23 +2013,23 @@ class FluidCoolerTwoSpeed(IDFBaseModel):
             'note': 'User can define fluid cooler thermal performance by specifying the fluid cooler UA and the Design Water Flow Rate, or by specifying the fluid cooler nominal capacity'
         },
     )
-    high_fan_speed_u_factor_times_area_value: float | Literal['Autosize'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'W/K',
-                'note': 'Leave field blank if fluid cooler Performance Input Method is NominalCapacity',
-            },
-        )
+    high_fan_speed_u_factor_times_area_value: (
+        Annotated[float, Le(2100000.0), Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'W/K',
+            'note': 'Leave field blank if fluid cooler Performance Input Method is NominalCapacity',
+        },
     )
-    low_fan_speed_u_factor_times_area_value: float | Literal['Autocalculate'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'W/K',
-                'note': 'Leave field blank if fluid cooler Performance Input Method is NominalCapacity Low speed fluid cooler UA must be less than high speed fluid cooler UA Low speed fluid cooler UA must be greater than f...',
-            },
-        )
+    low_fan_speed_u_factor_times_area_value: (
+        Annotated[float, Le(300000.0), Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'W/K',
+            'note': 'Leave field blank if fluid cooler Performance Input Method is NominalCapacity Low speed fluid cooler UA must be less than high speed fluid cooler UA Low speed fluid cooler UA must be greater than f...',
+        },
     )
     low_fan_speed_u_factor_times_area_sizing_factor: float | None = Field(
         default=0.6,
@@ -1996,7 +2045,9 @@ class FluidCoolerTwoSpeed(IDFBaseModel):
             'note': 'Nominal fluid cooler capacity at high fan speed',
         },
     )
-    low_speed_nominal_capacity: float | Literal['Autocalculate'] | None = Field(
+    low_speed_nominal_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -2033,24 +2084,28 @@ class FluidCoolerTwoSpeed(IDFBaseModel):
             'note': 'Design Entering Air Wet-bulb Temperature must be specified for both the performance input methods and its value must be less than Design Entering Air Temperature.',
         },
     )
-    design_water_flow_rate: float | Literal['Autosize'] = Field(
+    design_water_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
-    high_fan_speed_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Air Flow Rate at High Fan Speed must be greater than Air Flow Rate at Low Fan Speed',
-        },
+    high_fan_speed_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Air Flow Rate at High Fan Speed must be greater than Air Flow Rate at Low Fan Speed',
+            },
+        )
     )
-    high_fan_speed_fan_power: float | Literal['Autosize'] = Field(
+    high_fan_speed_fan_power: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'This is the fan motor electric input power at high speed',
         },
     )
-    low_fan_speed_air_flow_rate: float | Literal['Autocalculate'] = Field(
+    low_fan_speed_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
@@ -2063,12 +2118,14 @@ class FluidCoolerTwoSpeed(IDFBaseModel):
             'note': 'This field is only used if the previous field is set to autocalculate.'
         },
     )
-    low_fan_speed_fan_power: float | Literal['Autocalculate'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'This is the fan motor electric input power at low speed',
-        },
+    low_fan_speed_fan_power: Annotated[float, Gt(0.0)] | Literal['Autocalculate'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'This is the fan motor electric input power at low speed',
+            },
+        )
     )
     low_fan_speed_fan_power_sizing_factor: float | None = Field(
         default=0.16,
@@ -2741,14 +2798,14 @@ class HeatExchangerFluidToFluid(IDFBaseModel):
         ...,
         json_schema_extra={'note': 'This connection is to the demand side of a loop'},
     )
-    loop_demand_side_design_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
-    )
+    loop_demand_side_design_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(..., json_schema_extra={'units': 'm3/s'})
     loop_supply_side_inlet_node_name: str = Field(...)
     loop_supply_side_outlet_node_name: str = Field(...)
-    loop_supply_side_design_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
-    )
+    loop_supply_side_design_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(..., json_schema_extra={'units': 'm3/s'})
     heat_exchange_model_type: (
         Literal[
             '',
@@ -2762,9 +2819,9 @@ class HeatExchangerFluidToFluid(IDFBaseModel):
         ]
         | None
     ) = Field(default='Ideal')
-    heat_exchanger_u_factor_times_area_value: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'W/K'}
-    )
+    heat_exchanger_u_factor_times_area_value: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(..., json_schema_extra={'units': 'W/K'})
     control_type: (
         Literal[
             '',

@@ -7,8 +7,9 @@ Group: Thermal Zones and Surfaces
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from idfpy.ext.geometry.mixins import (
@@ -196,13 +197,17 @@ class BuildingSurfaceDetailed(ExtensibleVertexGeometryMixin, IDFBaseModel):
     wind_exposure: Literal['', 'NoWind', 'WindExposed'] | None = Field(
         default='WindExposed'
     )
-    view_factor_to_ground: float | Literal['', 'Autocalculate'] | None = Field(
+    view_factor_to_ground: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'From the exterior of the surface Unused if one uses the "reflections" options in Solar Distribution in Building input unless a DaylightingDevice:Shelf or DaylightingDevice:Tubular object has been s...'
         },
     )
-    number_of_vertices: float | Literal['', 'Autocalculate'] | None = Field(
+    number_of_vertices: (
+        Annotated[float, Ge(3.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'shown with 120 vertex coordinates -- extensible object "extensible" -- duplicate last set of x,y,z coordinates (last 3 fields), remembering to remove ; from "inner" fields. for clarity in any error...'
@@ -636,7 +641,9 @@ class FenestrationSurfaceDetailed(FixedVertexGeometryMixin, IDFBaseModel):
             'note': "Non-blank only if base surface field Outside Boundary Condition is Surface or OtherSideCoefficients If Base Surface's Surface, specify name of corresponding subsurface in adjacent zone or specify c...",
         },
     )
-    view_factor_to_ground: float | Literal['', 'Autocalculate'] | None = Field(
+    view_factor_to_ground: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'From the exterior of the surface Unused if one uses the "reflections" options in Solar Distribution in Building input unless a DaylightingDevice:Shelf or DaylightingDevice:Tubular object has been s...'
@@ -656,7 +663,9 @@ class FenestrationSurfaceDetailed(FixedVertexGeometryMixin, IDFBaseModel):
             'note': 'Used only for Surface Type = WINDOW, GLASSDOOR or DOOR Non-integer values will be truncated to integer'
         },
     )
-    number_of_vertices: float | Literal['', 'Autocalculate'] | None = Field(
+    number_of_vertices: (
+        Annotated[float, Ge(3.0), Le(4.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'vertices are given in GlobalGeometryRules coordinates -- if relative, all surface coordinates are "relative" to the Zone Origin. If world, then building and zone origins are used for some internal ...'
@@ -876,13 +885,17 @@ class FloorDetailed(ExtensibleVertexGeometryMixin, IDFBaseModel):
     wind_exposure: Literal['', 'NoWind', 'WindExposed'] | None = Field(
         default='WindExposed'
     )
-    view_factor_to_ground: float | Literal['', 'Autocalculate'] | None = Field(
+    view_factor_to_ground: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'From the exterior of the surface Unused if one uses the "reflections" options in Solar Distribution in Building input unless a DaylightingDevice:Shelf or DaylightingDevice:Tubular object has been s...'
         },
     )
-    number_of_vertices: float | Literal['', 'Autocalculate'] | None = Field(
+    number_of_vertices: (
+        Annotated[float, Ge(3.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'shown with 10 vertex coordinates -- extensible object "extensible" -- duplicate last set of x,y,z coordinates, renumbering please (and changing z terminator to a comma "," for all but last one whic...'
@@ -1569,13 +1582,17 @@ class RoofCeilingDetailed(ExtensibleVertexGeometryMixin, IDFBaseModel):
     wind_exposure: Literal['', 'NoWind', 'WindExposed'] | None = Field(
         default='WindExposed'
     )
-    view_factor_to_ground: float | Literal['', 'Autocalculate'] | None = Field(
+    view_factor_to_ground: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'From the exterior of the surface Unused if one uses the "reflections" options in Solar Distribution in Building input unless a DaylightingDevice:Shelf or DaylightingDevice:Tubular object has been s...'
         },
     )
-    number_of_vertices: float | Literal['', 'Autocalculate'] | None = Field(
+    number_of_vertices: (
+        Annotated[float, Ge(3.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'shown with 10 vertex coordinates -- extensible object "extensible" -- duplicate last set of x,y,z coordinates, renumbering please (and changing z terminator to a comma "," for all but last one whic...'
@@ -1676,7 +1693,9 @@ class ShadingBuildingDetailed(ExtensibleVertexGeometryMixin, IDFBaseModel):
             'note': 'Transmittance schedule for the shading device, defaults to zero (always opaque)',
         },
     )
-    number_of_vertices: float | Literal['', 'Autocalculate'] | None = Field(
+    number_of_vertices: (
+        Annotated[float, Ge(3.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'shown with 6 vertex coordinates -- extensible object Rules for vertices are given in GlobalGeometryRules coordinates -- For this object all surface coordinates are relative to the building origin (...'
@@ -1979,7 +1998,9 @@ class ShadingSiteDetailed(ExtensibleVertexGeometryMixin, IDFBaseModel):
             'note': 'Transmittance schedule for the shading device, defaults to zero (always opaque)',
         },
     )
-    number_of_vertices: float | Literal['', 'Autocalculate'] | None = Field(
+    number_of_vertices: (
+        Annotated[float, Ge(3.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'shown with 6 vertex coordinates -- extensible object Rules for vertices are given in GlobalGeometryRules coordinates -- For this object all surface coordinates are in world coordinates.'
@@ -2015,7 +2036,9 @@ class ShadingZoneDetailed(ExtensibleVertexGeometryMixin, IDFBaseModel):
             'note': 'Transmittance schedule for the shading device, defaults to zero (always opaque)',
         },
     )
-    number_of_vertices: float | Literal['', 'Autocalculate'] | None = Field(
+    number_of_vertices: (
+        Annotated[float, Ge(3.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'shown with 6 vertex coordinates -- extensible object vertices are given in GlobalGeometryRules coordinates -- if relative, all surface coordinates are "relative" to the Zone Origin. if world, then ...'
@@ -2273,13 +2296,17 @@ class WallDetailed(ExtensibleVertexGeometryMixin, IDFBaseModel):
     wind_exposure: Literal['', 'NoWind', 'WindExposed'] | None = Field(
         default='WindExposed'
     )
-    view_factor_to_ground: float | Literal['', 'Autocalculate'] | None = Field(
+    view_factor_to_ground: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'From the exterior of the surface Unused if one uses the "reflections" options in Solar Distribution in Building input unless a DaylightingDevice:Shelf or DaylightingDevice:Tubular object has been s...'
         },
     )
-    number_of_vertices: float | Literal['', 'Autocalculate'] | None = Field(
+    number_of_vertices: (
+        Annotated[float, Ge(3.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'shown with 10 vertex coordinates -- extensible object "extensible" -- duplicate last set of x,y,z coordinates, renumbering please (and changing z terminator to a comma "," for all but last one whic...'

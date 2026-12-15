@@ -7,8 +7,9 @@ Group: Internal Gains
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -1101,7 +1102,9 @@ class People(IDFBaseModel):
             'note': 'This is radiant fraction of the sensible heat released by people in a zone. This value will be multiplied by the total sensible heat released by people yields the amount of long wavelength radiatio...'
         },
     )
-    sensible_heat_fraction: float | Literal['', 'Autocalculate'] | None = Field(
+    sensible_heat_fraction: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'note': 'if input, overrides program calculated sensible/latent split'

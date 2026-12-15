@@ -7,8 +7,9 @@ Group: Zone HVAC Radiative/Convective Units
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -163,7 +164,9 @@ class ZoneHVACBaseboardConvectiveElectric(IDFBaseModel):
             'note': 'Enter the method used to determine the heating design capacity. HeatingDesignCapacity = > selected when the design heating capacity value or autosize is specified. CapacityPerFloorArea = > selected...'
         },
     )
-    heating_design_capacity: float | Literal['', 'Autosize'] | None = Field(
+    heating_design_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
@@ -228,7 +231,9 @@ class ZoneHVACBaseboardConvectiveWater(IDFBaseModel):
             'note': 'Enter the method used to determine the heating design capacity. HeatingDesignCapacity = > selected when the design heating capacity value or autosize is specified. CapacityPerFloorArea = > selected...'
         },
     )
-    heating_design_capacity: float | Literal['', 'Autosize'] | None = Field(
+    heating_design_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
@@ -297,7 +302,9 @@ class ZoneHVACBaseboardRadiantConvectiveElectric(IDFBaseModel):
             'note': 'Enter the method used to determine the heating design capacity. HeatingDesignCapacity = > selected when the design heating capacity value or autosize is specified. CapacityPerFloorArea = > selected...'
         },
     )
-    heating_design_capacity: float | Literal['', 'Autosize'] | None = Field(
+    heating_design_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
@@ -358,7 +365,9 @@ class ZoneHVACBaseboardRadiantConvectiveSteam(IDFBaseModel):
     )
     inlet_node_name: str = Field(...)
     outlet_node_name: str = Field(...)
-    heating_design_capacity: float | Literal['', 'Autosize'] | None = Field(
+    heating_design_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
@@ -368,7 +377,7 @@ class ZoneHVACBaseboardRadiantConvectiveSteam(IDFBaseModel):
     degree_of_subcooling: float | None = Field(
         default=5.0, ge=1.0, json_schema_extra={'units': 'deltaC'}
     )
-    maximum_steam_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_steam_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     surface_fractions: (
@@ -484,7 +493,9 @@ class ZoneHVACBaseboardRadiantConvectiveWater(IDFBaseModel):
             'note': 'Standard is I=B=R Rating document where all baseboards are rated at either 0.063 kg/s (1 gpm) or 0.252 kg/s (4 gpm). It is recommended that users find data for the baseboard heater that corresponds...',
         },
     )
-    heating_design_capacity: float | Literal['', 'Autosize'] | None = Field(
+    heating_design_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
@@ -606,12 +617,14 @@ class ZoneHVACCoolingPanelRadiantConvectiveWater(IDFBaseModel):
             'note': 'Enter the method used to determine the cooling design capacity for scalable sizing. CoolingDesignCapacity => selected when the design cooling capacity value is specified or auto-sized. CapacityPerF...'
         },
     )
-    cooling_design_capacity: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'Enter the design cooling capacity. Required field when the cooling design capacity method CoolingDesignCapacity.',
-        },
+    cooling_design_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'Enter the design cooling capacity. Required field when the cooling design capacity method CoolingDesignCapacity.',
+            },
+        )
     )
     cooling_design_capacity_per_floor_area: float | None = Field(
         default=None,
@@ -723,7 +736,9 @@ class ZoneHVACHighTemperatureRadiant(IDFBaseModel):
             'note': 'Enter the method used to determine the maximum heating power input capacity. HeatingDesignCapacity = > selected when the design heating capacity value or autosize is specified. CapacityPerFloorArea...'
         },
     )
-    heating_design_capacity: float | Literal['', 'Autosize'] | None = Field(
+    heating_design_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
@@ -873,7 +888,9 @@ class ZoneHVACLowTemperatureRadiantConstantFlow(IDFBaseModel):
             'note': 'Identifies surfaces that radiant system is embedded in. For a system with multiple surfaces, enter the name of a ZoneHVAC:LowTemperatureRadiant:SurfaceGroup object.',
         },
     )
-    hydronic_tubing_length: float | Literal['', 'Autosize'] | None = Field(
+    hydronic_tubing_length: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'm',
@@ -1207,7 +1224,9 @@ class ZoneHVACLowTemperatureRadiantElectric(IDFBaseModel):
             'note': 'Enter the method used to determine the maximum electrical heating design capacity. HeatingDesignCapacity = > selected when the design heating capacity value or autosize is specified. CapacityPerFlo...'
         },
     )
-    heating_design_capacity: float | Literal['', 'Autosize'] | None = Field(
+    heating_design_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
@@ -1347,34 +1366,40 @@ class ZoneHVACLowTemperatureRadiantVariableFlow(IDFBaseModel):
             'note': 'Identifies surfaces that radiant system is embedded in. For a system with multiple surfaces, enter the name of a ZoneHVAC:LowTemperatureRadiant:SurfaceGroup object.',
         },
     )
-    hydronic_tubing_length: float | Literal['', 'Autosize'] | None = Field(
+    hydronic_tubing_length: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'm',
             'note': '(total length of pipe embedded in surface)',
         },
     )
-    heating_design_capacity: float | Literal['', 'Autosize'] | None = Field(
+    heating_design_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
             'note': 'Enter the design heating capacity. Required field when the heating design capacity method HeatingDesignCapacity.',
         },
     )
-    maximum_hot_water_flow: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
+    maximum_hot_water_flow: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = (
+        Field(default=None, json_schema_extra={'units': 'm3/s'})
     )
     heating_water_inlet_node_name: str | None = Field(default=None)
     heating_water_outlet_node_name: str | None = Field(default=None)
-    cooling_design_capacity: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'Enter the design cooling capacity. Required field when the cooling design capacity method CoolingDesignCapacity.',
-        },
+    cooling_design_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'Enter the design cooling capacity. Required field when the cooling design capacity method CoolingDesignCapacity.',
+            },
+        )
     )
-    maximum_cold_water_flow: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
+    maximum_cold_water_flow: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = (
+        Field(default=None, json_schema_extra={'units': 'm3/s'})
     )
     cooling_water_inlet_node_name: str | None = Field(default=None)
     cooling_water_outlet_node_name: str | None = Field(default=None)
@@ -1631,24 +1656,26 @@ class ZoneHVACVentilatedSlab(IDFBaseModel):
             'note': '(name of surface system is embedded in) or list of surfaces',
         },
     )
-    maximum_air_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     outdoor_air_control_type: Literal[
         'FixedAmount', 'FixedTemperature', 'VariablePercent'
     ] = Field(...)
-    minimum_outdoor_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    minimum_outdoor_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     minimum_outdoor_air_schedule_name: ScheduleNamesRef = Field(
         ..., json_schema_extra={'object_list': ['ScheduleNames']}
     )
-    maximum_outdoor_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'schedule values multiply the minimum outdoor air flow rate',
-        },
+    maximum_outdoor_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'schedule values multiply the minimum outdoor air flow rate',
+            },
+        )
     )
     maximum_outdoor_air_fraction_or_temperature_schedule_name: ScheduleNamesRef = Field(
         ...,

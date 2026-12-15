@@ -7,8 +7,9 @@ Group: Water Heaters and Thermal Storage
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -99,9 +100,9 @@ class ThermalStorageChilledWaterMixed(IDFBaseModel):
             'note': 'Availability schedule name for use side. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    use_side_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    use_side_design_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     source_side_inlet_node_name: str | None = Field(default=None)
     source_side_outlet_node_name: str | None = Field(default=None)
     source_side_heat_transfer_effectiveness: float | None = Field(
@@ -114,9 +115,9 @@ class ThermalStorageChilledWaterMixed(IDFBaseModel):
             'note': 'Availability schedule name for source side. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    source_side_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    source_side_design_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     tank_recovery_time: float | None = Field(
         default=4.0,
         gt=0.0,
@@ -251,7 +252,9 @@ class ThermalStorageChilledWaterStratified(IDFBaseModel):
             'note': 'Availability schedule name for use side. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    use_side_inlet_height: float | Literal['', 'Autocalculate'] | None = Field(
+    use_side_inlet_height: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={'units': 'm', 'note': 'Defaults to top of tank'},
     )
@@ -260,9 +263,9 @@ class ThermalStorageChilledWaterStratified(IDFBaseModel):
         ge=0.0,
         json_schema_extra={'units': 'm', 'note': 'Defaults to bottom of tank'},
     )
-    use_side_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    use_side_design_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     source_side_inlet_node_name: str | None = Field(default=None)
     source_side_outlet_node_name: str | None = Field(default=None)
     source_side_heat_transfer_effectiveness: float | None = Field(
@@ -285,13 +288,15 @@ class ThermalStorageChilledWaterStratified(IDFBaseModel):
         ge=0.0,
         json_schema_extra={'units': 'm', 'note': 'Defaults to bottom of tank'},
     )
-    source_side_outlet_height: float | Literal['', 'Autocalculate'] | None = Field(
+    source_side_outlet_height: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={'units': 'm', 'note': 'Defaults to top of tank'},
     )
-    source_side_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    source_side_design_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     tank_recovery_time: float | None = Field(
         default=4.0,
         gt=0.0,
@@ -470,7 +475,9 @@ class ThermalStorageHotWaterStratified(IDFBaseModel):
             'note': 'Availability schedule name for use side. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    use_side_inlet_height: float | Literal['', 'Autocalculate'] | None = Field(
+    use_side_inlet_height: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={'units': 'm', 'note': 'Defaults to top of tank'},
     )
@@ -479,9 +486,9 @@ class ThermalStorageHotWaterStratified(IDFBaseModel):
         ge=0.0,
         json_schema_extra={'units': 'm', 'note': 'Defaults to bottom of tank'},
     )
-    use_side_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    use_side_design_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     source_side_inlet_node_name: str | None = Field(default=None)
     source_side_outlet_node_name: str | None = Field(default=None)
     source_side_flow_direction_schedule: str | None = Field(
@@ -510,13 +517,15 @@ class ThermalStorageHotWaterStratified(IDFBaseModel):
         ge=0.0,
         json_schema_extra={'units': 'm', 'note': 'Defaults to bottom of tank'},
     )
-    source_side_outlet_height: float | Literal['', 'Autocalculate'] | None = Field(
+    source_side_outlet_height: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={'units': 'm', 'note': 'Defaults to top of tank'},
     )
-    source_side_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    source_side_design_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     tank_recovery_time: float | None = Field(
         default=4.0,
         gt=0.0,
@@ -801,15 +810,15 @@ class ThermalStoragePCM(IDFBaseModel):
     pcm_material_name: MaterialNameRef = Field(
         ..., json_schema_extra={'object_list': ['MaterialName']}
     )
-    tank_capacity: float | Literal['Autosize'] = Field(
+    tank_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'kg'}
     )
     heat_loss_rate: float | None = Field(default=0.0, json_schema_extra={'units': 'W'})
-    use_side_design_flow_rate: float | Literal['Autosize'] = Field(
+    use_side_design_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
-    plant_side_design_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    plant_side_design_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
 
     @property
@@ -907,14 +916,18 @@ class WaterHeaterHeatPumpPumpedCondenser(IDFBaseModel):
             'note': 'Should match the field Source Inlet Node Name in water heater tank object. Should also match the Condenser Water Outlet Node Name in the associated DX Coil object.'
         },
     )
-    condenser_water_flow_rate: float | Literal['Autocalculate'] | None = Field(
+    condenser_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': "Actual water flow rate through the heat pump's water coil (condenser). If autocalculated, the water flow rate is set equal to 4.487E-8 m3/s/W times the rated heating capacity of the heat pump's DX ...",
         },
     )
-    evaporator_air_flow_rate: float | Literal['Autocalculate'] | None = Field(
+    evaporator_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -1323,7 +1336,9 @@ class WaterHeaterHeatPumpWrappedCondenser(IDFBaseModel):
             'note': 'Distance from the bottom of the tank to the top of the wrapped condenser.',
         },
     )
-    evaporator_air_flow_rate: float | Literal['Autocalculate'] | None = Field(
+    evaporator_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -1656,7 +1671,7 @@ class WaterHeaterMixed(IDFBaseModel):
     _idf_object_type: ClassVar[str] = 'WaterHeater:Mixed'
     _provider_fields: ClassVar[frozenset[str]] = frozenset({'name'})
     name: str = Field(...)
-    tank_volume: float | Literal['', 'Autosize'] | None = Field(
+    tank_volume: Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None = Field(
         default=0.0, json_schema_extra={'units': 'm3'}
     )
     setpoint_temperature_schedule_name: ScheduleNamesRef = Field(
@@ -1671,8 +1686,8 @@ class WaterHeaterMixed(IDFBaseModel):
     heater_control_type: Literal['', 'Cycle', 'Modulate'] | None = Field(
         default='Cycle'
     )
-    heater_maximum_capacity: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'W'}
+    heater_maximum_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = (
+        Field(default=None, json_schema_extra={'units': 'W'})
     )
     heater_minimum_capacity: float | None = Field(
         default=None,
@@ -1805,12 +1820,12 @@ class WaterHeaterMixed(IDFBaseModel):
     source_side_inlet_node_name: str | None = Field(default=None)
     source_side_outlet_node_name: str | None = Field(default=None)
     source_side_effectiveness: float | None = Field(default=1.0, le=1.0, gt=0.0)
-    use_side_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
-    source_side_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    use_side_design_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
+    source_side_design_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     indirect_water_heating_recovery_time: float | None = Field(
         default=1.5,
         gt=0.0,
@@ -2081,10 +2096,10 @@ class WaterHeaterStratified(IDFBaseModel):
             'note': 'Any text may be used here to categorize the end-uses in the ABUPS End Uses by Subcategory table.'
         },
     )
-    tank_volume: float | Literal['Autosize'] = Field(
+    tank_volume: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3'}
     )
-    tank_height: float | Literal['Autosize'] = Field(
+    tank_height: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'm',
@@ -2111,7 +2126,7 @@ class WaterHeaterStratified(IDFBaseModel):
     heater_1_deadband_temperature_difference: float | None = Field(
         default=0.0, ge=0.0, json_schema_extra={'units': 'deltaC'}
     )
-    heater_1_capacity: float | Literal['Autosize'] | None = Field(
+    heater_1_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'W'}
     )
     heater_1_height: float | None = Field(
@@ -2256,7 +2271,9 @@ class WaterHeaterStratified(IDFBaseModel):
         ge=0.0,
         json_schema_extra={'units': 'm', 'note': 'Defaults to bottom of tank'},
     )
-    use_side_outlet_height: float | Literal['', 'Autocalculate'] | None = Field(
+    use_side_outlet_height: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={'units': 'm', 'note': 'Defaults to top of tank'},
     )
@@ -2270,7 +2287,9 @@ class WaterHeaterStratified(IDFBaseModel):
             'note': "The source side effectiveness in the stratified tank model is a simplified analogy of a heat exchanger's effectiveness. This effectiveness is equal to the fraction of source mass flow rate that dir..."
         },
     )
-    source_side_inlet_height: float | Literal['', 'Autocalculate'] | None = Field(
+    source_side_inlet_height: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={'units': 'm', 'note': 'Defaults to top of tank'},
     )
@@ -2280,12 +2299,12 @@ class WaterHeaterStratified(IDFBaseModel):
         json_schema_extra={'units': 'm', 'note': 'Defaults to bottom of tank'},
     )
     inlet_mode: Literal['', 'Fixed', 'Seeking'] | None = Field(default='Fixed')
-    use_side_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
-    source_side_design_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    use_side_design_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
+    source_side_design_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     indirect_water_heating_recovery_time: float | None = Field(
         default=1.5,
         gt=0.0,

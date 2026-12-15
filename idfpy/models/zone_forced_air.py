@@ -7,8 +7,9 @@ Group: Zone HVAC Forced Air Units
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -580,14 +581,14 @@ class ZoneHVACEnergyRecoveryVentilator(IDFBaseModel):
             'note': 'Heat exchanger type must be HeatExchanger:AirToAir:SensibleAndLatent',
         },
     )
-    supply_air_flow_rate: float | Literal['Autosize'] = Field(
+    supply_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
             'note': "This flow rate must match the supply fan's air flow rate.",
         },
     )
-    exhaust_air_flow_rate: float | Literal['Autosize'] = Field(
+    exhaust_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
@@ -860,8 +861,8 @@ class ZoneHVACEvaporativeCoolerUnit(IDFBaseModel):
     supply_air_fan_name: FansRef = Field(
         ..., json_schema_extra={'object_list': ['Fans']}
     )
-    design_supply_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    design_supply_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     fan_placement: Literal['BlowThrough', 'DrawThrough'] = Field(...)
     cooler_unit_control_method: Literal[
@@ -1152,7 +1153,7 @@ class ZoneHVACFourPipeFanCoil(IDFBaseModel):
         },
     )
     minimum_supply_air_temperature_in_cooling_mode: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(
         default='Autosize',
         json_schema_extra={
@@ -1161,7 +1162,7 @@ class ZoneHVACFourPipeFanCoil(IDFBaseModel):
         },
     )
     maximum_supply_air_temperature_in_heating_mode: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(
         default='Autosize',
         json_schema_extra={
@@ -1812,14 +1813,18 @@ class ZoneHVACIdealLoadsAirSystem(IDFBaseModel):
         ]
         | None
     ) = Field(default='NoLimit')
-    maximum_heating_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    maximum_heating_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'This field is ignored if Heating Limit = NoLimit If this field is blank, there is no limit.',
         },
     )
-    maximum_sensible_heating_capacity: float | Literal['Autosize'] | None = Field(
+    maximum_sensible_heating_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -1832,14 +1837,18 @@ class ZoneHVACIdealLoadsAirSystem(IDFBaseModel):
         ]
         | None
     ) = Field(default='NoLimit')
-    maximum_cooling_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    maximum_cooling_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'This field is ignored if Cooling Limit = NoLimit This field is required if Outdoor Air Economizer Type is anything other than NoEconomizer.',
         },
     )
-    maximum_total_cooling_capacity: float | Literal['Autosize'] | None = Field(
+    maximum_total_cooling_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -2101,7 +2110,7 @@ class ZoneHVACOutdoorAirUnit(IDFBaseModel):
             'note': '(name of zone system is serving)',
         },
     )
-    outdoor_air_flow_rate: float | Literal['Autosize'] = Field(
+    outdoor_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     outdoor_air_schedule_name: ScheduleNamesRef = Field(
@@ -2479,21 +2488,27 @@ class ZoneHVACPackagedTerminalAirConditioner(IDFBaseModel):
             'note': 'If this field is blank, the OutdoorAir:Mixer is not used. This optional field specifies the name of the OutdoorAir:Mixer object. When used, this name needs to match name of the OutdoorAir:Mixer obj...',
         },
     )
-    cooling_supply_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to fan size.',
-        },
+    cooling_supply_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to fan size.',
+            },
+        )
     )
-    heating_supply_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to fan size.',
-        },
+    heating_supply_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to fan size.',
+            },
+        )
     )
-    no_load_supply_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    no_load_supply_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -2508,21 +2523,27 @@ class ZoneHVACPackagedTerminalAirConditioner(IDFBaseModel):
             'note': 'When Yes is selected the minimum air flow rate is used. When No is selected the maximum air flow rate is used.'
         },
     )
-    cooling_outdoor_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to supply air flow rate during cooling operation. This field is set to zero flow when the PTAC is connected to central dedicated outdoor air through air terminal single d...',
-        },
+    cooling_outdoor_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to supply air flow rate during cooling operation. This field is set to zero flow when the PTAC is connected to central dedicated outdoor air through air terminal single d...',
+            },
+        )
     )
-    heating_outdoor_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to supply air flow rate during heating operation. This field is set to zero flow when the PTAC is connected to central dedicated outdoor air through air terminal single d...',
-        },
+    heating_outdoor_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to supply air flow rate during heating operation. This field is set to zero flow when the PTAC is connected to central dedicated outdoor air through air terminal single d...',
+            },
+        )
     )
-    no_load_outdoor_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    no_load_outdoor_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -2614,7 +2635,7 @@ class ZoneHVACPackagedTerminalAirConditioner(IDFBaseModel):
         default='None'
     )
     minimum_supply_air_temperature_in_cooling_mode: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(
         default='Autosize',
         json_schema_extra={
@@ -2623,7 +2644,7 @@ class ZoneHVACPackagedTerminalAirConditioner(IDFBaseModel):
         },
     )
     maximum_supply_air_temperature_in_heating_mode: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(
         default='Autosize',
         json_schema_extra={
@@ -2784,21 +2805,27 @@ class ZoneHVACPackagedTerminalHeatPump(IDFBaseModel):
             'note': 'If this field is blank, the OutdoorAir:Mixer is not used. This optional field specifies the name of the OutdoorAir:Mixer object. When used, this name needs to match name of the OutdoorAir:Mixer obj...',
         },
     )
-    cooling_supply_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to fan size.',
-        },
+    cooling_supply_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to fan size.',
+            },
+        )
     )
-    heating_supply_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to fan size.',
-        },
+    heating_supply_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to fan size.',
+            },
+        )
     )
-    no_load_supply_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    no_load_supply_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -2813,21 +2840,27 @@ class ZoneHVACPackagedTerminalHeatPump(IDFBaseModel):
             'note': 'When Yes is selected the minimum air flow rate is used. When No is selected the maximum air flow rate is used.'
         },
     )
-    cooling_outdoor_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to supply air flow rate during cooling operation. This field is set to zero flow when the PTHP is connected to central dedicated outdoor air through air terminal single d...',
-        },
+    cooling_outdoor_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to supply air flow rate during cooling operation. This field is set to zero flow when the PTHP is connected to central dedicated outdoor air through air terminal single d...',
+            },
+        )
     )
-    heating_outdoor_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to supply air flow rate during heating operation. This field is set to zero flow when the PTHP is connected to central dedicated outdoor air through air terminal single d...',
-        },
+    heating_outdoor_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to supply air flow rate during heating operation. This field is set to zero flow when the PTHP is connected to central dedicated outdoor air through air terminal single d...',
+            },
+        )
     )
-    no_load_outdoor_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    no_load_outdoor_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -2979,7 +3012,7 @@ class ZoneHVACPackagedTerminalHeatPump(IDFBaseModel):
         default='None'
     )
     minimum_supply_air_temperature_in_cooling_mode: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(
         default='Autosize',
         json_schema_extra={
@@ -2988,7 +3021,7 @@ class ZoneHVACPackagedTerminalHeatPump(IDFBaseModel):
         },
     )
     maximum_supply_air_temperature_in_heating_mode: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(
         default='Autosize',
         json_schema_extra={
@@ -3148,33 +3181,39 @@ class ZoneHVACTerminalUnitVariableRefrigerantFlow(IDFBaseModel):
     terminal_unit_air_outlet_node_name: str = Field(
         ..., json_schema_extra={'note': 'the outlet node of the terminal unit'}
     )
-    cooling_supply_air_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
-    )
-    no_cooling_supply_air_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
-    )
-    heating_supply_air_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
-    )
-    no_heating_supply_air_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
-    )
-    cooling_outdoor_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    cooling_supply_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(default=None, json_schema_extra={'units': 'm3/s'})
+    no_cooling_supply_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(default=None, json_schema_extra={'units': 'm3/s'})
+    heating_supply_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(default=None, json_schema_extra={'units': 'm3/s'})
+    no_heating_supply_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(default=None, json_schema_extra={'units': 'm3/s'})
+    cooling_outdoor_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'This field is used only when an outdoor air mixer is included. This field is set to zero flow when the VRF terminal unit is connected to central dedicated outdoor air through air terminal single du...',
         },
     )
-    heating_outdoor_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    heating_outdoor_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'This field is used only when an outdoor air mixer is included. This field is set to zero flow when the VRF terminal unit is connected to central dedicated outdoor air through air terminal single du...',
         },
     )
-    no_load_outdoor_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    no_load_outdoor_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -3544,8 +3583,8 @@ class ZoneHVACUnitHeater(IDFBaseModel):
         ...,
         json_schema_extra={'object_list': ['FansCVandOnOffandVAV', 'FansSystemModel']},
     )
-    maximum_supply_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    maximum_supply_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     heating_coil_object_type: Literal[
         'Coil:Heating:Electric',
@@ -3569,7 +3608,9 @@ class ZoneHVACUnitHeater(IDFBaseModel):
             'note': 'This choice field allows the user to define how the unit heater will operate under "no heating load" or cooling conditions. If the "No" is selected, then the fan will not run unless there is a heat...'
         },
     )
-    maximum_hot_water_or_steam_flow_rate: float | Literal['Autosize'] | None = Field(
+    maximum_hot_water_or_steam_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -3691,14 +3732,14 @@ class ZoneHVACUnitVentilator(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    maximum_supply_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    maximum_supply_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     outdoor_air_control_type: Literal[
         'FixedAmount', 'FixedTemperature', 'VariablePercent'
     ] = Field(...)
-    minimum_outdoor_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    minimum_outdoor_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     minimum_outdoor_air_schedule_name: ScheduleNamesRef = Field(
         ...,
@@ -3707,8 +3748,8 @@ class ZoneHVACUnitVentilator(IDFBaseModel):
             'note': 'schedule values multiply the minimum outdoor air flow rate',
         },
     )
-    maximum_outdoor_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    maximum_outdoor_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     maximum_outdoor_air_fraction_or_temperature_schedule_name: ScheduleNamesRef = Field(
         ...,
@@ -3951,21 +3992,27 @@ class ZoneHVACWaterToAirHeatPump(IDFBaseModel):
             'note': 'If this field is blank, the OutdoorAir:Mixer is not used. This optional field specifies the name of the OutdoorAir:Mixer object. When used, this name needs to match name of the OutdoorAir:Mixer obj...',
         },
     )
-    cooling_supply_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to fan size.',
-        },
+    cooling_supply_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to fan size.',
+            },
+        )
     )
-    heating_supply_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to fan size.',
-        },
+    heating_supply_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to fan size.',
+            },
+        )
     )
-    no_load_supply_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    no_load_supply_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -3980,21 +4027,27 @@ class ZoneHVACWaterToAirHeatPump(IDFBaseModel):
             'note': 'When Yes is selected the minimum air flow rate is used. When No is selected the maximum air flow rate is used.'
         },
     )
-    cooling_outdoor_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to supply air flow rate during cooling operation. This field is set to zero flow when the WSHP is connected to central dedicated outdoor air through air terminal single d...',
-        },
+    cooling_outdoor_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to supply air flow rate during cooling operation. This field is set to zero flow when the WSHP is connected to central dedicated outdoor air through air terminal single d...',
+            },
+        )
     )
-    heating_outdoor_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Must be less than or equal to supply air flow rate during heating operation. This field is set to zero flow when the WSHP is connected to central dedicated outdoor air through air terminal single d...',
-        },
+    heating_outdoor_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Must be less than or equal to supply air flow rate during heating operation. This field is set to zero flow when the WSHP is connected to central dedicated outdoor air through air terminal single d...',
+            },
+        )
     )
-    no_load_outdoor_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    no_load_outdoor_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',

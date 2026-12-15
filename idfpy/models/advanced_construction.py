@@ -7,8 +7,9 @@ Group: Advanced Construction, Surface, Zone Concepts
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -576,9 +577,9 @@ class FoundationKivaSettings(IDFBaseModel):
     deep_ground_boundary_condition: (
         Literal['', 'Autoselect', 'GroundWater', 'ZeroFlux'] | None
     ) = Field(default='Autoselect')
-    deep_ground_depth: float | Literal['', 'Autocalculate'] | None = Field(
-        default='Autocalculate', json_schema_extra={'units': 'm'}
-    )
+    deep_ground_depth: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(default='Autocalculate', json_schema_extra={'units': 'm'})
     minimum_cell_dimension: float | None = Field(
         default=0.02, gt=0.0, json_schema_extra={'units': 'm'}
     )

@@ -7,8 +7,9 @@ Group: HVAC Design Objects
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -294,7 +295,9 @@ class DesignSpecificationZoneHVACSizing(IDFBaseModel):
             'note': 'Enter the method used to determine the cooling supply air volume flow rate. None is used when a cooling coil is not included in the Zone HVAC Equip or this field may be blank. SupplyAirFlowRate => ...'
         },
     )
-    cooling_supply_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    cooling_supply_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -340,7 +343,9 @@ class DesignSpecificationZoneHVACSizing(IDFBaseModel):
             'note': 'Enter the method used to determine the supply air volume flow rate When No Cooling or Heating is Required. None is used when a cooling or heating coil is not included in the Zone HVAC Equipment or ...'
         },
     )
-    no_load_supply_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    no_load_supply_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -385,7 +390,9 @@ class DesignSpecificationZoneHVACSizing(IDFBaseModel):
             'note': 'Enter the method used to determine the heating supply air volume flow rate. None is used when a heating coil is not included in the Zone HVAC Equipment or this field may be blank. SupplyAirFlowRate...'
         },
     )
-    heating_supply_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    heating_supply_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -430,12 +437,14 @@ class DesignSpecificationZoneHVACSizing(IDFBaseModel):
             'note': 'Enter the method used to determine the cooling design capacity for scalable sizing. None is used when a cooling coils is not included in the Zone HVAC Equipment or this field may be blank. If this ...'
         },
     )
-    cooling_design_capacity: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'Enter the design cooling capacity. Required field when the cooling design capacity method CoolingDesignCapacity.',
-        },
+    cooling_design_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'Enter the design cooling capacity. Required field when the cooling design capacity method CoolingDesignCapacity.',
+            },
+        )
     )
     cooling_design_capacity_per_floor_area: float | None = Field(
         default=None,
@@ -467,12 +476,14 @@ class DesignSpecificationZoneHVACSizing(IDFBaseModel):
             'note': 'Enter the method used to determine the heating design capacity for scalable sizing. None is used when a heating coil is not included in the Zone HVAC Equipment or this field may be blank. If this i...'
         },
     )
-    heating_design_capacity: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'Enter the design heating capacity. Required field when the heating design capacity method HeatingDesignCapacity.',
-        },
+    heating_design_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'Enter the design heating capacity. Required field when the heating design capacity method HeatingDesignCapacity.',
+            },
+        )
     )
     heating_design_capacity_per_floor_area: float | None = Field(
         default=None,
@@ -598,11 +609,11 @@ class SizingSystem(IDFBaseModel):
             'note': 'Specifies the basis for sizing the system supply air flow rate Sensible and Total use the zone design air flow rates to size the system supply air flow rate The cooling coil will then be sized at e...'
         },
     )
-    design_outdoor_air_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    design_outdoor_air_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     central_heating_maximum_system_air_flow_ratio: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autosize'] | None
     ) = Field(default='Autosize')
     preheat_design_temperature: float = Field(..., json_schema_extra={'units': 'C'})
     preheat_design_humidity_ratio: float = Field(
@@ -752,7 +763,9 @@ class SizingSystem(IDFBaseModel):
             'note': 'Enter the method used to determine the system cooling design capacity for scalable sizing. None is used when a cooling coils is not included in an airloop or this field may be blank. If this input ...'
         },
     )
-    cooling_design_capacity: float | Literal['', 'Autosize'] | None = Field(
+    cooling_design_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={'units': 'W', 'note': 'Enter the design cooling capacity.'},
     )
@@ -786,7 +799,9 @@ class SizingSystem(IDFBaseModel):
             'note': 'Enter the method used to determine the heating design capacity for scalable sizing. None is used when a heating coil not included in an airloop or this field may be blank. If this input field is le...'
         },
     )
-    heating_design_capacity: float | Literal['', 'Autosize'] | None = Field(
+    heating_design_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={'units': 'W', 'note': 'Enter the design heating capacity.'},
     )
@@ -811,7 +826,9 @@ class SizingSystem(IDFBaseModel):
         default='OnOff',
         json_schema_extra={'note': "Method used to control the coil's output"},
     )
-    occupant_diversity: float | Literal['', 'Autosize'] | None = Field(
+    occupant_diversity: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'note': "The Occupant Diversity is used to determine a multi-zone system's outdoor air intake when the System Outdoor Air Method is Standard62.1VentilationRateProcedure or the Standard62.1SimplifiedProcedur..."

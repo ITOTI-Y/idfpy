@@ -125,10 +125,14 @@ def field_type(spec: FieldSpec) -> str:
 
 def value_range(spec: FieldSpec) -> str:
     bounds = [
-        (spec.minimum, '≥'),
-        (spec.exclusive_minimum, '>'),
-        (spec.maximum, '≤'),
-        (spec.exclusive_maximum, '<'),
+        bound
+        for source in (spec, *(spec.anyof_specs or ()))
+        for bound in (
+            (source.minimum, '≥'),
+            (source.exclusive_minimum, '>'),
+            (source.maximum, '≤'),
+            (source.exclusive_maximum, '<'),
+        )
     ]
     return ', '.join(f'{op} {value:g}' for value, op in bounds if value is not None)
 
