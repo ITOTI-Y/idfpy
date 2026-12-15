@@ -92,8 +92,8 @@ class TestDOEepJSON:
         orig_building = doe_idf.get('Building', 'OfficeMedium')
         rt_building = loaded.get('Building', 'OfficeMedium')
         assert rt_building is not None
-        assert orig_building.north_axis == rt_building.north_axis  # ty: ignore[unresolved-attribute]
-        assert orig_building.terrain == rt_building.terrain  # ty: ignore[unresolved-attribute]
+        assert orig_building.north_axis == rt_building.north_axis  # ty: ignore[missing-attribute]
+        assert orig_building.terrain == rt_building.terrain  # ty: ignore[missing-attribute]
 
         # Zone fields
         orig_zones = doe_idf.all_of_type('Zone')

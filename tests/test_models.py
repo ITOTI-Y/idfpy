@@ -286,8 +286,8 @@ def test_from_dict():
     assert idf.has('Zone', 'TestZone')
     zone = idf.get('Zone', 'TestZone')
     assert zone is not None
-    assert zone.name == 'TestZone'  # ty: ignore[unresolved-attribute]
-    assert zone.direction_of_relative_north == 0.0  # ty: ignore[unresolved-attribute]
+    assert zone.name == 'TestZone'  # ty: ignore[missing-attribute]
+    assert zone.direction_of_relative_north == 0.0  # ty: ignore[missing-attribute]
 
     # Version has no name field, should still load
     assert len(idf.all_of_type('Version')) == 1
@@ -307,12 +307,12 @@ def test_epjson_roundtrip():
 
     assert loaded.has('Zone', 'Office')
     zone = loaded.get('Zone', 'Office')
-    assert zone.direction_of_relative_north == 45.0  # ty: ignore[unresolved-attribute]
+    assert zone.direction_of_relative_north == 45.0  # ty: ignore[missing-attribute]
 
     building = loaded.get('Building', 'NONE')
     assert building is not None
-    assert building.north_axis == 0.0  # ty: ignore[unresolved-attribute]
-    assert building.terrain == 'Suburbs'  # ty: ignore[unresolved-attribute]
+    assert building.north_axis == 0.0  # ty: ignore[missing-attribute]
+    assert building.terrain == 'Suburbs'  # ty: ignore[missing-attribute]
 
 
 def test_epjson_save_load(tmp_path):
