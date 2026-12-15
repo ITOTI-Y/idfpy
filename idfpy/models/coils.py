@@ -7,8 +7,9 @@ Group: Coils
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -186,21 +187,27 @@ class CoilCoolingDXCurveFitOperatingMode(IDFBaseModel):
     _idf_object_type: ClassVar[str] = 'Coil:Cooling:DX:CurveFit:OperatingMode'
     _provider_fields: ClassVar[frozenset[str]] = frozenset({'name'})
     name: str = Field(...)
-    rated_gross_total_cooling_capacity: float | Literal['', 'Autosize'] | None = Field(
+    rated_gross_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
             'note': 'Total (sensible+latent) cooling capacity not accounting for the effect of supply air fan heat. Rating point: air entering the evaporator coil at 26.7 C dry-bulb/19.4 C wet-bulb, and air entering th...',
         },
     )
-    rated_evaporator_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    rated_evaporator_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'Flow rate corresponding to rated total cooling capacity, Rated SHR and Rated COP. Should be between 0.00004027 m3/s and 0.00006041 m3/s per watt of rated total cooling capacity.',
         },
     )
-    rated_condenser_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    rated_condenser_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -251,14 +258,14 @@ class CoilCoolingDXCurveFitOperatingMode(IDFBaseModel):
     condenser_type: Literal['', 'AirCooled', 'EvaporativelyCooled'] | None = Field(
         default='AirCooled'
     )
-    nominal_evaporative_condenser_pump_power: float | Literal['', 'Autosize'] | None = (
-        Field(
-            default=0.0,
-            json_schema_extra={
-                'units': 'W',
-                'note': "Rated power consumed by the evaporative condenser's water pump",
-            },
-        )
+    nominal_evaporative_condenser_pump_power: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
+        default=0.0,
+        json_schema_extra={
+            'units': 'W',
+            'note': "Rated power consumed by the evaporative condenser's water pump",
+        },
     )
     nominal_speed_number: int | None = Field(
         default=None,
@@ -584,7 +591,9 @@ class CoilCoolingDXCurveFitSpeed(IDFBaseModel):
             'note': 'Ratio of condenser air flow at this speed to the operating mode Rated Condenser Air Flow Rate'
         },
     )
-    gross_sensible_heat_ratio: float | Literal['', 'Autosize'] | None = Field(
+    gross_sensible_heat_ratio: (
+        Annotated[float, Ge(0.1), Le(1.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'note': 'Rated sensible heat ratio (gross sensible capacity/gross total capacity) sensible and total capacities do not include supply fan heat'
@@ -915,14 +924,18 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
             'note': 'Enter the number of the following sets of data for coil capacity, SHR, COP, flow rate, and associated curves.'
         },
     )
-    speed_1_gross_rated_total_cooling_capacity: float | Literal['Autosize'] = Field(
+    speed_1_gross_rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'Total cooling capacity not accounting for the effect of supply air fan heat Gross capacity excluding supply air fan heat Rating point: air entering the cooling coil at 26.7 C dry-bulb/19.4 C wet-bu...',
         },
     )
-    speed_1_gross_rated_sensible_heat_ratio: float | Literal['Autosize'] = Field(
+    speed_1_gross_rated_sensible_heat_ratio: (
+        Annotated[float, Ge(0.5), Le(1.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'note': 'Gross Rated Sensible Heat Ratio (gross sensible capacity/gross total capacity) Sensible and total capacities do not include supply fan heat'
@@ -936,12 +949,14 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
             'note': 'Gross cooling capacity divided by power input to the compressor and outdoor fan, does not include supply fan heat or supply fan electrical energy input',
         },
     )
-    speed_1_rated_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Flow rate corresponding to rated total cooling capacity, rated SHR and rated COP should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total cooling capacity',
-        },
+    speed_1_rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Flow rate corresponding to rated total cooling capacity, rated SHR and rated COP should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total cooling capacity',
+            },
+        )
     )
     n2017_speed_1_rated_evaporator_fan_power_per_volume_flow_rate: float | None = Field(
         default=773.3,
@@ -1057,17 +1072,17 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
     speed_1_evaporative_condenser_effectiveness: float | None = Field(
         default=0.9, ge=0.0, le=1.0, json_schema_extra={'units': 'dimensionless'}
     )
-    speed_1_evaporative_condenser_air_flow_rate: float | Literal['Autosize'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'Used to calculate evaporative condenser water use',
-            },
-        )
+    speed_1_evaporative_condenser_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'Used to calculate evaporative condenser water use',
+        },
     )
     speed_1_rated_evaporative_condenser_pump_power_consumption: (
-        float | Literal['Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -1075,14 +1090,18 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
             'note': "Rated power consumed by the evaporative condenser's water pump at high speed",
         },
     )
-    speed_2_gross_rated_total_cooling_capacity: float | Literal['Autosize'] = Field(
+    speed_2_gross_rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'Total cooling capacity not accounting for the effect of supply air fan heat Gross capacity excluding supply air fan heat Rating point: air entering the cooling coil at 26.7 C dry-bulb/19.4 C wet-bu...',
         },
     )
-    speed_2_gross_rated_sensible_heat_ratio: float | Literal['Autosize'] = Field(
+    speed_2_gross_rated_sensible_heat_ratio: (
+        Annotated[float, Ge(0.5), Le(1.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'note': 'Gross Rated Sensible Heat Ratio (gross sensible capacity/gross total capacity) Sensible and total capacities do not include supply fan heat'
@@ -1096,12 +1115,14 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
             'note': 'Gross cooling capacity divided by power input to the compressor and outdoor fan, does not include supply fan heat or supply fan electrical energy input',
         },
     )
-    speed_2_rated_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Flow rate corresponding to rated total cooling capacity, rated SHR and rated COP should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total cooling capacity for Speed 2.',
-        },
+    speed_2_rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Flow rate corresponding to rated total cooling capacity, rated SHR and rated COP should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total cooling capacity for Speed 2.',
+            },
+        )
     )
     n2017_speed_2_rated_evaporator_fan_power_per_volume_flow_rate: float | None = Field(
         default=773.3,
@@ -1217,17 +1238,17 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
     speed_2_evaporative_condenser_effectiveness: float | None = Field(
         default=0.9, ge=0.0, le=1.0, json_schema_extra={'units': 'dimensionless'}
     )
-    speed_2_evaporative_condenser_air_flow_rate: float | Literal['Autosize'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'Used to calculate evaporative condenser water use',
-            },
-        )
+    speed_2_evaporative_condenser_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'Used to calculate evaporative condenser water use',
+        },
     )
     speed_2_rated_evaporative_condenser_pump_power_consumption: (
-        float | Literal['Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -1235,16 +1256,18 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
             'note': "Rated power consumed by the evaporative condenser's water pump at low speed",
         },
     )
-    speed_3_gross_rated_total_cooling_capacity: float | Literal['Autosize'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'W',
-                'note': 'Total cooling capacity not accounting for the effect of supply air fan heat Gross capacity excluding supply air fan heat Rating point: air entering the cooling coil at 26.7 C dry-bulb/19.4 C wet-bu...',
-            },
-        )
+    speed_3_gross_rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'W',
+            'note': 'Total cooling capacity not accounting for the effect of supply air fan heat Gross capacity excluding supply air fan heat Rating point: air entering the cooling coil at 26.7 C dry-bulb/19.4 C wet-bu...',
+        },
     )
-    speed_3_gross_rated_sensible_heat_ratio: float | Literal['Autosize'] | None = Field(
+    speed_3_gross_rated_sensible_heat_ratio: (
+        Annotated[float, Ge(0.5), Le(1.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'note': 'Gross Rated Sensible Heat Ratio (gross sensible capacity/gross total capacity) Sensible and total capacities do not include supply fan heat'
@@ -1258,7 +1281,9 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
             'note': 'Gross cooling capacity divided by power input to the compressor and outdoor fan, does not include supply fan heat or supply fan electrical energy input',
         },
     )
-    speed_3_rated_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    speed_3_rated_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -1389,17 +1414,17 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
     speed_3_evaporative_condenser_effectiveness: float | None = Field(
         default=0.9, ge=0.0, le=1.0, json_schema_extra={'units': 'dimensionless'}
     )
-    speed_3_evaporative_condenser_air_flow_rate: float | Literal['Autosize'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'Used to calculate evaporative condenser water use',
-            },
-        )
+    speed_3_evaporative_condenser_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'Used to calculate evaporative condenser water use',
+        },
     )
     speed_3_rated_evaporative_condenser_pump_power_consumption: (
-        float | Literal['Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -1407,16 +1432,18 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
             'note': "Rated power consumed by the evaporative condenser's water pump at Low speed",
         },
     )
-    speed_4_gross_rated_total_cooling_capacity: float | Literal['Autosize'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'W',
-                'note': 'Total cooling capacity not accounting for the effect of supply air fan heat Gross capacity excluding supply air fan heat Rating point: air entering the cooling coil at 26.7 C dry-bulb/19.4 C wet-bu...',
-            },
-        )
+    speed_4_gross_rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'W',
+            'note': 'Total cooling capacity not accounting for the effect of supply air fan heat Gross capacity excluding supply air fan heat Rating point: air entering the cooling coil at 26.7 C dry-bulb/19.4 C wet-bu...',
+        },
     )
-    speed_4_gross_rated_sensible_heat_ratio: float | Literal['Autosize'] | None = Field(
+    speed_4_gross_rated_sensible_heat_ratio: (
+        Annotated[float, Ge(0.5), Le(1.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'note': 'Gross Rated Sensible Heat Ratio (gross sensible capacity/gross total capacity) Sensible and total capacities do not include supply fan heat'
@@ -1430,7 +1457,9 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
             'note': 'Gross cooling capacity divided by power input to the compressor and outdoor fan, does not include supply fan heat or supply fan electrical energy input',
         },
     )
-    speed_4_rated_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    speed_4_rated_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -1561,17 +1590,17 @@ class CoilCoolingDXMultiSpeed(IDFBaseModel):
     speed_4_evaporative_condenser_effectiveness: float | None = Field(
         default=0.9, ge=0.0, le=1.0, json_schema_extra={'units': 'dimensionless'}
     )
-    speed_4_evaporative_condenser_air_flow_rate: float | Literal['Autosize'] | None = (
-        Field(
-            default=None,
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'Used to calculate evaporative condenser water use',
-            },
-        )
+    speed_4_evaporative_condenser_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
+        default=None,
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'Used to calculate evaporative condenser water use',
+        },
     )
     speed_4_rated_evaporative_condenser_pump_power_consumption: (
-        float | Literal['Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -1954,14 +1983,18 @@ class CoilCoolingDXSingleSpeed(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    gross_rated_total_cooling_capacity: float | Literal['Autosize'] = Field(
+    gross_rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'Total cooling capacity not accounting for the effect of supply air fan heat gross capacity excluding supply air fan heat rating point: air entering the cooling coil at 26.7 C dry-bulb/19.4 C wet-bu...',
         },
     )
-    gross_rated_sensible_heat_ratio: float | Literal['Autosize'] = Field(
+    gross_rated_sensible_heat_ratio: (
+        Annotated[float, Ge(0.5), Le(1.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'note': 'Rated sensible heat ratio (gross sensible capacity/gross total capacity) sensible and total capacities do not include supply fan heat'
@@ -1975,7 +2008,7 @@ class CoilCoolingDXSingleSpeed(IDFBaseModel):
             'note': 'Gross cooling capacity divided by power input to the compressor and outdoor fan, does not include supply fan heat or supply fan electrical energy input',
         },
     )
-    rated_air_flow_rate: float | Literal['Autosize'] = Field(
+    rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
@@ -2092,7 +2125,9 @@ class CoilCoolingDXSingleSpeed(IDFBaseModel):
     evaporative_condenser_effectiveness: float | None = Field(
         default=0.9, ge=0.0, le=1.0, json_schema_extra={'units': 'dimensionless'}
     )
-    evaporative_condenser_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    evaporative_condenser_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -2100,7 +2135,7 @@ class CoilCoolingDXSingleSpeed(IDFBaseModel):
         },
     )
     evaporative_condenser_pump_rated_power_consumption: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(
         default=0.0,
         json_schema_extra={
@@ -2366,14 +2401,18 @@ class CoilCoolingDXSingleSpeedThermalStorage(IDFBaseModel):
             'note': 'This field is required when Storage Type is UserDefinedFluidType',
         },
     )
-    fluid_storage_volume: float | Literal['Autocalculate'] | None = Field(
+    fluid_storage_volume: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3',
             'note': 'required field if Storage Type is Water or UserDefinedFluidType',
         },
     )
-    ice_storage_capacity: float | Literal['Autocalculate'] | None = Field(
+    ice_storage_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'GJ',
@@ -2398,18 +2437,20 @@ class CoilCoolingDXSingleSpeedThermalStorage(IDFBaseModel):
             'note': 'required field if Storage Type is Water or UserDefinedFluidType',
         },
     )
-    rated_evaporator_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Flow rate corresponding to rated total cooling capacity, Rated SHR and Rated COP',
-        },
+    rated_evaporator_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Flow rate corresponding to rated total cooling capacity, Rated SHR and Rated COP',
+            },
+        )
     )
     evaporator_air_inlet_node_name: str = Field(...)
     evaporator_air_outlet_node_name: str = Field(...)
     cooling_only_mode_available: Literal['No', 'Yes'] = Field(...)
     cooling_only_mode_rated_total_evaporator_cooling_capacity: (
-        float | Literal['Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -2498,7 +2539,7 @@ class CoilCoolingDXSingleSpeedThermalStorage(IDFBaseModel):
     )
     cooling_and_charge_mode_available: Literal['No', 'Yes'] = Field(...)
     cooling_and_charge_mode_rated_total_evaporator_cooling_capacity: (
-        float | Literal['Autocalculate'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autocalculate'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -2513,7 +2554,7 @@ class CoilCoolingDXSingleSpeedThermalStorage(IDFBaseModel):
         },
     )
     cooling_and_charge_mode_rated_storage_charging_capacity: (
-        float | Literal['Autocalculate'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autocalculate'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -2661,7 +2702,7 @@ class CoilCoolingDXSingleSpeedThermalStorage(IDFBaseModel):
     )
     cooling_and_discharge_mode_available: Literal['No', 'Yes'] = Field(...)
     cooling_and_discharge_mode_rated_total_evaporator_cooling_capacity: (
-        float | Literal['Autocalculate'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autocalculate'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -2676,7 +2717,7 @@ class CoilCoolingDXSingleSpeedThermalStorage(IDFBaseModel):
         },
     )
     cooling_and_discharge_mode_rated_storage_discharging_capacity: (
-        float | Literal['Autocalculate'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autocalculate'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -2835,7 +2876,7 @@ class CoilCoolingDXSingleSpeedThermalStorage(IDFBaseModel):
     )
     charge_only_mode_available: Literal['No', 'Yes'] = Field(...)
     charge_only_mode_rated_storage_charging_capacity: (
-        float | Literal['Autocalculate'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autocalculate'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -2877,7 +2918,7 @@ class CoilCoolingDXSingleSpeedThermalStorage(IDFBaseModel):
     )
     discharge_only_mode_available: Literal['No', 'Yes'] = Field(...)
     discharge_only_mode_rated_storage_discharging_capacity: (
-        float | Literal['Autocalculate'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autocalculate'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -2991,7 +3032,9 @@ class CoilCoolingDXSingleSpeedThermalStorage(IDFBaseModel):
         },
     )
     condenser_air_outlet_node_name: str = Field(...)
-    condenser_design_air_flow_rate: float | Literal['Autocalculate'] = Field(
+    condenser_design_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
@@ -3017,7 +3060,7 @@ class CoilCoolingDXSingleSpeedThermalStorage(IDFBaseModel):
         },
     )
     evaporative_condenser_pump_rated_power_consumption: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(
         default=0.0,
         json_schema_extra={
@@ -3651,14 +3694,18 @@ class CoilCoolingDXTwoSpeed(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    high_speed_gross_rated_total_cooling_capacity: float | Literal['Autosize'] = Field(
+    high_speed_gross_rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'Total cooling capacity not accounting for the effect of supply air fan heat gross capacity excluding supply air fan heat rating point: air entering the cooling coil at 26.7 C dry-bulb/19.4 C wet-bu...',
         },
     )
-    high_speed_rated_sensible_heat_ratio: float | Literal['Autosize'] = Field(
+    high_speed_rated_sensible_heat_ratio: (
+        Annotated[float, Ge(0.5), Le(1.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'note': 'Rated sensible heat ratio (gross sensible capacity/gross total capacity) sensible and total capacities do not include supply fan heat'
@@ -3672,12 +3719,14 @@ class CoilCoolingDXTwoSpeed(IDFBaseModel):
             'note': 'Gross cooling capacity divided by power input to the compressor and outdoor fan, does not include supply fan heat or supply fan electrical energy input',
         },
     )
-    high_speed_rated_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Flow rate corresponding to rated total cooling capacity, Rated SHR and Rated COP. Should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total cooling capacity.',
-        },
+    high_speed_rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Flow rate corresponding to rated total cooling capacity, Rated SHR and Rated COP. Should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total cooling capacity.',
+            },
+        )
     )
     high_speed_2017_rated_evaporator_fan_power_per_volume_flow_rate: float | None = (
         Field(
@@ -3746,14 +3795,18 @@ class CoilCoolingDXTwoSpeed(IDFBaseModel):
             'note': 'quadratic curve = a + b*PLR + c*PLR**2 cubic curve = a + b*PLR + c*PLR**2 + d*PLR**3 PLR = part load ratio (cooling load/steady state capacity)',
         },
     )
-    low_speed_gross_rated_total_cooling_capacity: float | Literal['Autosize'] = Field(
+    low_speed_gross_rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'Total cooling capacity not accounting for the effect of supply air fan heat gross capacity excluding supply air fan heat rating point: air entering the cooling coil at 26.7 C dry-bulb/19.4 C wet-bu...',
         },
     )
-    low_speed_gross_rated_sensible_heat_ratio: float | Literal['Autosize'] = Field(
+    low_speed_gross_rated_sensible_heat_ratio: (
+        Annotated[float, Ge(0.5), Le(1.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'note': 'Gross Rated Sensible Heat Ratio (gross sensible capacity/gross total capacity) sensible and total capacities do not include supply fan heat'
@@ -3767,12 +3820,14 @@ class CoilCoolingDXTwoSpeed(IDFBaseModel):
             'note': 'Gross cooling capacity divided by power input to the compressor and outdoor fan, does not include supply fan heat or supply fan electrical energy input',
         },
     )
-    low_speed_rated_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Flow rate corresponding to rated total cooling capacity, Rated SHR and Rated COP. Should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total cooling capacity.',
-        },
+    low_speed_rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Flow rate corresponding to rated total cooling capacity, Rated SHR and Rated COP. Should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total cooling capacity.',
+            },
+        )
     )
     low_speed_2017_rated_evaporator_fan_power_per_volume_flow_rate: float | None = (
         Field(
@@ -3826,7 +3881,7 @@ class CoilCoolingDXTwoSpeed(IDFBaseModel):
         default=0.9, ge=0.0, le=1.0, json_schema_extra={'units': 'dimensionless'}
     )
     high_speed_evaporative_condenser_air_flow_rate: (
-        float | Literal['Autosize'] | None
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -3835,7 +3890,7 @@ class CoilCoolingDXTwoSpeed(IDFBaseModel):
         },
     )
     high_speed_evaporative_condenser_pump_rated_power_consumption: (
-        float | Literal['Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -3847,7 +3902,7 @@ class CoilCoolingDXTwoSpeed(IDFBaseModel):
         default=0.9, ge=0.0, le=1.0, json_schema_extra={'units': 'dimensionless'}
     )
     low_speed_evaporative_condenser_air_flow_rate: (
-        float | Literal['Autosize'] | None
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -3856,7 +3911,7 @@ class CoilCoolingDXTwoSpeed(IDFBaseModel):
         },
     )
     low_speed_evaporative_condenser_pump_rated_power_consumption: (
-        float | Literal['Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
     ) = Field(
         default=None,
         json_schema_extra={
@@ -4328,18 +4383,24 @@ class CoilCoolingDXVariableRefrigerantFlow(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    gross_rated_total_cooling_capacity: float | Literal['Autosize'] = Field(
+    gross_rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'Total cooling capacity not accounting for the effect of supply air fan heat Cooling capacity excluding supply air fan heat',
         },
     )
-    gross_rated_sensible_heat_ratio: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={'note': 'Sensible heat ratio excluding supply air fan heat'},
+    gross_rated_sensible_heat_ratio: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'note': 'Sensible heat ratio excluding supply air fan heat'
+            },
+        )
     )
-    rated_air_flow_rate: float | Literal['Autosize'] = Field(
+    rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
@@ -4442,11 +4503,16 @@ class CoilCoolingDXVariableRefrigerantFlowFluidTemperatureControl(IDFBaseModel):
     coil_air_outlet_node: str = Field(
         ..., json_schema_extra={'note': 'the outlet node to the coil'}
     )
-    rated_total_cooling_capacity: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={'units': 'W', 'note': 'Supply air fan heat is not included'},
+    rated_total_cooling_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'Supply air fan heat is not included',
+            },
+        )
     )
-    rated_sensible_heat_ratio: float | Literal['Autosize'] = Field(
+    rated_sensible_heat_ratio: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'note': 'Supply air fan heat is not included'}
     )
     indoor_unit_reference_superheating: float | None = Field(
@@ -4586,7 +4652,7 @@ class CoilCoolingDXVariableSpeed(IDFBaseModel):
         default='AirCooled'
     )
     evaporative_condenser_pump_rated_power_consumption: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(
         default=0.0,
         json_schema_extra={
@@ -6024,27 +6090,27 @@ class CoilCoolingWater(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    design_water_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
+    design_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
+    design_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None = (
+        Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     )
-    design_air_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
-    design_inlet_water_temperature: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'C'}
-    )
-    design_inlet_air_temperature: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'C'}
-    )
-    design_outlet_air_temperature: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'C'}
-    )
-    design_inlet_air_humidity_ratio: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'kgWater/kgDryAir'}
-    )
-    design_outlet_air_humidity_ratio: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'kgWater/kgDryAir'}
-    )
+    design_inlet_water_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'C'})
+    design_inlet_air_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'C'})
+    design_outlet_air_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'C'})
+    design_inlet_air_humidity_ratio: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'kgWater/kgDryAir'})
+    design_outlet_air_humidity_ratio: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'kgWater/kgDryAir'})
     water_inlet_node_name: str = Field(...)
     water_outlet_node_name: str = Field(...)
     air_inlet_node_name: str = Field(...)
@@ -6111,20 +6177,22 @@ class CoilCoolingWaterDetailedGeometry(IDFBaseModel):
         default='Autosize',
         json_schema_extra={'units': 'm2', 'note': 'Tube Primary Surface Area'},
     )
-    total_tube_inside_area: float | Literal['', 'Autosize'] | None = Field(
+    total_tube_inside_area: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={'units': 'm2', 'note': 'Total tube inside surface area'},
     )
     fin_surface_area: float | Literal['', 'Autosize'] | None = Field(
         default='Autosize', json_schema_extra={'units': 'm2'}
     )
-    minimum_airflow_area: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm2'}
+    minimum_airflow_area: Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None = (
+        Field(default='Autosize', json_schema_extra={'units': 'm2'})
     )
-    coil_depth: float | Literal['', 'Autosize'] | None = Field(
+    coil_depth: Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None = Field(
         default='Autosize', json_schema_extra={'units': 'm'}
     )
-    fin_diameter: float | Literal['', 'Autosize'] | None = Field(
+    fin_diameter: Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None = Field(
         default='Autosize',
         json_schema_extra={'units': 'm', 'note': 'Fin diameter or the coil height'},
     )
@@ -6156,9 +6224,9 @@ class CoilCoolingWaterDetailedGeometry(IDFBaseModel):
         default=0.026, gt=0.0, json_schema_extra={'units': 'm'}
     )
     number_of_tube_rows: float | None = Field(default=4.0, gt=0.0)
-    number_of_tubes_per_row: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize'
-    )
+    number_of_tubes_per_row: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize')
     water_inlet_node_name: str = Field(...)
     water_outlet_node_name: str = Field(...)
     air_inlet_node_name: str = Field(...)
@@ -6176,7 +6244,9 @@ class CoilCoolingWaterDetailedGeometry(IDFBaseModel):
             'note': 'This input field is optional. If specified, it is used for sizing the Design Water Flow Rate. If blank or omitted, the Loop Design Temperature Difference value specified in Sizing:Plant object is u...',
         },
     )
-    design_inlet_water_temperature: float | Literal['', 'Autosize'] | None = Field(
+    design_inlet_water_temperature: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'C',
@@ -6226,22 +6296,24 @@ class CoilCoolingWaterToAirHeatPumpEquationFit(IDFBaseModel):
     water_outlet_node_name: str = Field(...)
     air_inlet_node_name: str = Field(...)
     air_outlet_node_name: str = Field(...)
-    rated_air_flow_rate: float | Literal['Autosize'] = Field(
+    rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
-    rated_water_flow_rate: float | Literal['Autosize'] = Field(
+    rated_water_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
-    gross_rated_total_cooling_capacity: float | Literal['Autosize'] = Field(
+    gross_rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'Total cooling capacity at rated conditions not accounting for the effect of supply air fan heat',
         },
     )
-    gross_rated_sensible_cooling_capacity: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'W'}
-    )
+    gross_rated_sensible_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(..., json_schema_extra={'units': 'W'})
     gross_rated_cooling_cop: float = Field(
         ...,
         gt=0.0,
@@ -8436,14 +8508,18 @@ class CoilDXASHRAE205Performance(IDFBaseModel):
     performance_interpolation_method: Literal['', 'Cubic', 'Linear'] | None = Field(
         default='Linear'
     )
-    rated_total_cooling_capacity: float | Literal['', 'Autosize'] | None = Field(
+    rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
             'note': 'Not yet implemented / reserved for future use. Full load cooling capacity at AHRI 210/240 "A" test conditions. Used to scale representation data.',
         },
     )
-    rated_steady_state_heating_capacity: float | Literal['', 'Autosize'] | None = Field(
+    rated_steady_state_heating_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
@@ -8518,7 +8594,9 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'Fraction of time in defrost mode only applicable if timed defrost control is specified'
         },
     )
-    resistive_defrost_heater_capacity: float | Literal['', 'Autosize'] | None = Field(
+    resistive_defrost_heater_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default=0.0,
         json_schema_extra={
             'units': 'W',
@@ -8555,7 +8633,9 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'Enter the number of the following sets of data for coil capacity, COP, flow rate, and associated curves.'
         },
     )
-    speed_1_gross_rated_heating_capacity: float | Literal['Autosize'] = Field(
+    speed_1_gross_rated_heating_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'W',
@@ -8570,12 +8650,14 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'Rated heating capacity divided by power input to the compressor and outdoor fan, does not include supply air fan heat or supply air fan electrical energy',
         },
     )
-    speed_1_rated_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Flow rate corresponding to rated total capacity should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total heating capacity',
-        },
+    speed_1_rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Flow rate corresponding to rated total capacity should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total heating capacity',
+            },
+        )
     )
     n2017_speed_1_rated_supply_air_fan_power_per_volume_flow_rate: float | None = Field(
         default=773.3,
@@ -8654,7 +8736,9 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'curve = a + b*odb + c*odb**2 + d*db + e*db**2 + f*odb*db odb = Outdoor air dry-bulb temperature (C) db = entering coil dry-bulb temperature (C)',
         },
     )
-    speed_2_gross_rated_heating_capacity: float | Literal['Autosize'] = Field(
+    speed_2_gross_rated_heating_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'W',
@@ -8669,12 +8753,14 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'Rated heating capacity divided by power input to the compressor and outdoor fan, does not include supply air fan heat or supply air fan electrical energy',
         },
     )
-    speed_2_rated_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Flow rate corresponding to rated total capacity should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total heating capacity',
-        },
+    speed_2_rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Flow rate corresponding to rated total capacity should be between 0.00004027 m3/s and .00006041 m3/s per watt of rated total heating capacity',
+            },
+        )
     )
     n2017_speed_2_rated_supply_air_fan_power_per_volume_flow_rate: float | None = Field(
         default=773.3,
@@ -8753,7 +8839,9 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'curve = a + b*odb + c*odb**2 + d*db + e*db**2 + f*odb*db odb = Outdoor air dry-bulb temperature (C) db = entering coil dry-bulb temperature (C)',
         },
     )
-    speed_3_gross_rated_heating_capacity: float | Literal['Autosize'] | None = Field(
+    speed_3_gross_rated_heating_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -8768,7 +8856,9 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'Rated heating capacity divided by power input to the compressor and outdoor fan, does not include supply air fan heat or supply air fan electrical energy',
         },
     )
-    speed_3_rated_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    speed_3_rated_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -8858,7 +8948,9 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'curve = a + b*odb + c*odb**2 + d*db + e*db**2 + f*odb*db odb = Outdoor air dry-bulb temperature (C) db = entering coil dry-bulb temperature (C)',
         },
     )
-    speed_4_gross_rated_heating_capacity: float | Literal['Autosize'] | None = Field(
+    speed_4_gross_rated_heating_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -8873,7 +8965,9 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'Rated heating capacity divided by power input to the compressor and outdoor fan, does not include supply air fan heat or supply air fan electrical energy',
         },
     )
-    speed_4_rated_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    speed_4_rated_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -8969,7 +9063,9 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'This input field is name of a conditioned or unconditioned zone where the secondary coil (evaporator) of a heat pump is to be placed. This is an optional input field specified only when user desire...'
         },
     )
-    speed_1_secondary_coil_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    speed_1_secondary_coil_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -9011,7 +9107,9 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'quadratic curve = a + b*ff + c*ff**2 cubic curve = a + b*ff + c*ff**2 + d*ff**3 ff = secondary air flow fraction of the full load flow This input field is name of sensible heat ratio modifier curve...',
         },
     )
-    speed_2_secondary_coil_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    speed_2_secondary_coil_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -9053,7 +9151,9 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'quadratic curve = a + b*ff + c*ff**2 cubic curve = a + b*ff + c*ff**2 + d*ff**3 ff = secondary air flow fraction of the full load flow This input field is name of sensible heat ratio modifier curve...',
         },
     )
-    speed_3_secondary_coil_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    speed_3_secondary_coil_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -9095,7 +9195,9 @@ class CoilHeatingDXMultiSpeed(IDFBaseModel):
             'note': 'quadratic curve = a + b*ff + c*ff**2 cubic curve = a + b*ff + c*ff**2 + d*ff**3 ff = secondary air flow fraction of the full load flow This input field is name of sensible heat ratio modifier curve...',
         },
     )
-    speed_4_secondary_coil_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    speed_4_secondary_coil_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -9572,12 +9674,14 @@ class CoilHeatingDXSingleSpeed(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    gross_rated_heating_capacity: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'Heating capacity not accounting for the effect of supply air fan heat capacity excluding supply air fan heat rating point outdoor dry-bulb temp 8.33 C, outdoor wet-bulb temp 6.11 C rating point hea...',
-        },
+    gross_rated_heating_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'Heating capacity not accounting for the effect of supply air fan heat capacity excluding supply air fan heat rating point outdoor dry-bulb temp 8.33 C, outdoor wet-bulb temp 6.11 C rating point hea...',
+            },
+        )
     )
     gross_rated_heating_cop: float = Field(
         ...,
@@ -9587,7 +9691,7 @@ class CoilHeatingDXSingleSpeed(IDFBaseModel):
             'note': 'Rated heating capacity divided by power input to the compressor and outdoor fan, does not include supply air fan heat or supply air fan electrical energy does not include supply air fan heat or sup...',
         },
     )
-    rated_air_flow_rate: float | Literal['Autosize'] = Field(
+    rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
@@ -9703,7 +9807,9 @@ class CoilHeatingDXSingleSpeed(IDFBaseModel):
             'note': 'Fraction of time in defrost mode only applicable if timed defrost control is specified'
         },
     )
-    resistive_defrost_heater_capacity: float | Literal['', 'Autosize'] | None = Field(
+    resistive_defrost_heater_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default=0.0,
         json_schema_extra={
             'units': 'W',
@@ -9730,7 +9836,9 @@ class CoilHeatingDXSingleSpeed(IDFBaseModel):
             'note': 'This input field is name of a conditioned or unconditioned zone where the secondary coil (evaporator) of a heat pump is to be placed. This is an optional input field specified only when user desire...'
         },
     )
-    secondary_coil_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    secondary_coil_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -9906,14 +10014,16 @@ class CoilHeatingDXVariableRefrigerantFlow(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    gross_rated_heating_capacity: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'Heating capacity not accounting for the effect of supply air fan heat capacity excluding supply air fan heat rating point outside dry-bulb temp 8.33 C, outside wet-bulb temp 6.11 C rating point hea...',
-        },
+    gross_rated_heating_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'Heating capacity not accounting for the effect of supply air fan heat capacity excluding supply air fan heat rating point outside dry-bulb temp 8.33 C, outside wet-bulb temp 6.11 C rating point hea...',
+            },
+        )
     )
-    rated_air_flow_rate: float | Literal['Autosize'] = Field(
+    rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
@@ -9999,9 +10109,14 @@ class CoilHeatingDXVariableRefrigerantFlowFluidTemperatureControl(IDFBaseModel):
     coil_air_outlet_node: str = Field(
         ..., json_schema_extra={'note': 'the outlet node to the coil'}
     )
-    rated_total_heating_capacity: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={'units': 'W', 'note': 'Supply air fan heat is not included'},
+    rated_total_heating_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'Supply air fan heat is not included',
+            },
+        )
     )
     indoor_unit_reference_subcooling: float | None = Field(
         default=5.0, ge=0.0, json_schema_extra={'units': 'deltaC'}
@@ -10122,7 +10237,9 @@ class CoilHeatingDXVariableSpeed(IDFBaseModel):
             'note': 'Fraction of time in defrost mode only applicable if timed defrost control is specified'
         },
     )
-    resistive_defrost_heater_capacity: float | Literal['', 'Autosize'] | None = Field(
+    resistive_defrost_heater_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default=0.0,
         json_schema_extra={
             'units': 'W',
@@ -11513,26 +11630,26 @@ class CoilHeatingElectricMultiStage(IDFBaseModel):
         },
     )
     stage_1_efficiency: float = Field(..., gt=0.0, json_schema_extra={'units': 'W/W'})
-    stage_1_nominal_capacity: float | Literal['Autosize'] = Field(
+    stage_1_nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
     stage_2_efficiency: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
-    stage_2_nominal_capacity: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'W'}
+    stage_2_nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(default=None, json_schema_extra={'units': 'W'})
     )
     stage_3_efficiency: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
-    stage_3_nominal_capacity: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'W'}
+    stage_3_nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(default=None, json_schema_extra={'units': 'W'})
     )
     stage_4_efficiency: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
-    stage_4_nominal_capacity: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'W'}
+    stage_4_nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(default=None, json_schema_extra={'units': 'W'})
     )
 
     @property
@@ -11685,7 +11802,7 @@ class CoilHeatingGasMultiStage(IDFBaseModel):
     stage_1_gas_burner_efficiency: float = Field(
         ..., gt=0.0, json_schema_extra={'units': 'W/W'}
     )
-    stage_1_nominal_capacity: float | Literal['Autosize'] = Field(
+    stage_1_nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
     stage_1_on_cycle_parasitic_electric_load: float | None = Field(
@@ -11698,8 +11815,8 @@ class CoilHeatingGasMultiStage(IDFBaseModel):
     stage_2_gas_burner_efficiency: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
-    stage_2_nominal_capacity: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'W'}
+    stage_2_nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(default=None, json_schema_extra={'units': 'W'})
     )
     stage_2_on_cycle_parasitic_electric_load: float | None = Field(
         default=None,
@@ -11711,8 +11828,8 @@ class CoilHeatingGasMultiStage(IDFBaseModel):
     stage_3_gas_burner_efficiency: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
-    stage_3_nominal_capacity: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'W'}
+    stage_3_nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(default=None, json_schema_extra={'units': 'W'})
     )
     stage_3_on_cycle_parasitic_electric_load: float | None = Field(
         default=None,
@@ -11724,8 +11841,8 @@ class CoilHeatingGasMultiStage(IDFBaseModel):
     stage_4_gas_burner_efficiency: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
-    stage_4_nominal_capacity: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'W'}
+    stage_4_nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(default=None, json_schema_extra={'units': 'W'})
     )
     stage_4_on_cycle_parasitic_electric_load: float | None = Field(
         default=None,
@@ -11770,8 +11887,8 @@ class CoilHeatingSteam(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    maximum_steam_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
+    maximum_steam_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(default=None, json_schema_extra={'units': 'm3/s'})
     )
     degree_of_subcooling: float | None = Field(
         default=None, ge=1.0, le=5.0, json_schema_extra={'units': 'C'}
@@ -11838,7 +11955,7 @@ class CoilHeatingWater(IDFBaseModel):
     performance_input_method: (
         Literal['', 'NominalCapacity', 'UFactorTimesAreaAndDesignWaterFlowRate'] | None
     ) = Field(default='UFactorTimesAreaAndDesignWaterFlowRate')
-    rated_capacity: float | Literal['', 'Autosize'] | None = Field(
+    rated_capacity: Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None = Field(
         default='Autosize', json_schema_extra={'units': 'W'}
     )
     rated_inlet_water_temperature: float | None = Field(
@@ -11893,18 +12010,20 @@ class CoilHeatingWaterToAirHeatPumpEquationFit(IDFBaseModel):
     water_outlet_node_name: str = Field(...)
     air_inlet_node_name: str = Field(...)
     air_outlet_node_name: str = Field(...)
-    rated_air_flow_rate: float | Literal['Autosize'] = Field(
+    rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
-    rated_water_flow_rate: float | Literal['Autosize'] = Field(
+    rated_water_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
-    gross_rated_heating_capacity: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'Heating capacity at rated conditions not accounting for the effect of supply air fan heat',
-        },
+    gross_rated_heating_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'Heating capacity at rated conditions not accounting for the effect of supply air fan heat',
+            },
+        )
     )
     gross_rated_heating_cop: float = Field(
         ...,
@@ -13905,14 +14024,18 @@ class CoilPerformanceDXCooling(IDFBaseModel):
     _idf_object_type: ClassVar[str] = 'CoilPerformance:DX:Cooling'
     _provider_fields: ClassVar[frozenset[str]] = frozenset({'name'})
     name: str = Field(...)
-    gross_rated_total_cooling_capacity: float | Literal['Autosize'] = Field(
+    gross_rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'units': 'W',
             'note': 'Total cooling capacity not accounting for the effect of supply air fan heat gross capacity excluding supply air fan heat rating point: air entering the cooling coil at 26.7 C dry-bulb/19.4 C wet-bu...',
         },
     )
-    gross_rated_sensible_heat_ratio: float | Literal['Autosize'] = Field(
+    gross_rated_sensible_heat_ratio: (
+        Annotated[float, Ge(0.5), Le(1.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'note': 'Rated sensible heat ratio (gross sensible capacity/gross total capacity) sensible and total capacities do not include supply fan heat'
@@ -13926,7 +14049,7 @@ class CoilPerformanceDXCooling(IDFBaseModel):
             'note': 'Gross cooling capacity divided by power input to the compressor and outdoor fan, does not include supply fan heat or supply fan electrical energy input',
         },
     )
-    rated_air_flow_rate: float | Literal['Autosize'] = Field(
+    rated_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',
@@ -14026,7 +14149,9 @@ class CoilPerformanceDXCooling(IDFBaseModel):
     evaporative_condenser_effectiveness: float | None = Field(
         default=0.9, ge=0.0, le=1.0, json_schema_extra={'units': 'dimensionless'}
     )
-    evaporative_condenser_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    evaporative_condenser_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -14034,7 +14159,7 @@ class CoilPerformanceDXCooling(IDFBaseModel):
         },
     )
     evaporative_condenser_pump_rated_power_consumption: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(
         default=0.0,
         json_schema_extra={
@@ -14823,14 +14948,18 @@ class CoilWaterHeatingAirToWaterHeatPumpPumped(IDFBaseModel):
             'note': 'Condenser inlet water temperature corresponding to rated coil performance (heating capacity, COP and SHR).',
         },
     )
-    rated_evaporator_air_flow_rate: float | Literal['Autocalculate'] | None = Field(
+    rated_evaporator_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'Evaporator air flow rate corresponding to rated coil performance (heating capacity, COP and SHR). Default is 5.035E-5 m3/s/W (31.25 cfm/MBH) of rated heating capacity when autocalculated.',
         },
     )
-    rated_condenser_water_flow_rate: float | Literal['Autocalculate'] | None = Field(
+    rated_condenser_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -15162,14 +15291,18 @@ class CoilWaterHeatingAirToWaterHeatPumpVariableSpeed(IDFBaseModel):
             'note': 'Condenser inlet water temperature corresponding to rated coil performance (heating capacity, COP and SHR).',
         },
     )
-    rated_evaporator_air_flow_rate: float | Literal['Autocalculate'] | None = Field(
+    rated_evaporator_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'Evaporator air flow rate corresponding to rated coil performance (heating capacity, COP and SHR). Default is 5.035E-5 m3/s/W (31.25 cfm/MBH) of rated heating capacity when autocalculated.',
         },
     )
-    rated_condenser_water_flow_rate: float | Literal['Autocalculate'] | None = Field(
+    rated_condenser_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -16949,7 +17082,9 @@ class CoilWaterHeatingAirToWaterHeatPumpWrapped(IDFBaseModel):
             'note': 'Condenser inlet water temperature corresponding to rated coil performance (heating capacity, COP and SHR).',
         },
     )
-    rated_evaporator_air_flow_rate: float | Literal['Autocalculate'] | None = Field(
+    rated_evaporator_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autocalculate'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',

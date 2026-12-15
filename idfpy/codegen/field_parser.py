@@ -146,6 +146,8 @@ class FieldParser:
                 enum_values=alt_schema.get('enum'),
                 minimum=alt_schema.get('minimum'),
                 maximum=alt_schema.get('maximum'),
+                exclusive_minimum=alt_schema.get('exclusiveMinimum'),
+                exclusive_maximum=alt_schema.get('exclusiveMaximum'),
             )
             anyof_specs.append(alt_spec)
 
@@ -201,6 +203,8 @@ class FieldParser:
             enum_values=items_schema.get('enum'),
             minimum=items_schema.get('minimum'),
             maximum=items_schema.get('maximum'),
+            exclusive_minimum=items_schema.get('exclusiveMinimum'),
+            exclusive_maximum=items_schema.get('exclusiveMaximum'),
         )
 
     def _to_python_name(self, name: str) -> str:

@@ -7,8 +7,9 @@ Group: Room Air Models
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -874,18 +875,18 @@ class RoomAirSettingsUnderFloorAirDistributionExterior(IDFBaseModel):
             'note': 'Name of Zone being described. Any existing zone name',
         },
     )
-    number_of_diffusers_per_zone: float | Literal['', 'Autocalculate'] | None = Field(
-        default='Autocalculate'
+    number_of_diffusers_per_zone: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(default='Autocalculate')
+    power_per_plume: Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None = (
+        Field(default='Autocalculate', json_schema_extra={'units': 'W'})
     )
-    power_per_plume: float | Literal['', 'Autocalculate'] | None = Field(
-        default='Autocalculate', json_schema_extra={'units': 'W'}
-    )
-    design_effective_area_of_diffuser: float | Literal['', 'Autocalculate'] | None = (
-        Field(default='Autocalculate', json_schema_extra={'units': 'm2'})
-    )
-    diffuser_slot_angle_from_vertical: float | Literal['', 'Autocalculate'] | None = (
-        Field(default='Autocalculate', json_schema_extra={'units': 'deg'})
-    )
+    design_effective_area_of_diffuser: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(default='Autocalculate', json_schema_extra={'units': 'm2'})
+    diffuser_slot_angle_from_vertical: (
+        Annotated[float, Ge(0.0), Le(90.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(default='Autocalculate', json_schema_extra={'units': 'deg'})
     thermostat_height: float | None = Field(
         default=1.2,
         gt=0.0,
@@ -916,7 +917,9 @@ class RoomAirSettingsUnderFloorAirDistributionExterior(IDFBaseModel):
         ]
         | None
     ) = Field(default='Swirl')
-    transition_height: float | Literal['', 'Autocalculate'] | None = Field(
+    transition_height: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default=1.7,
         json_schema_extra={
             'units': 'm',
@@ -994,19 +997,21 @@ class RoomAirSettingsUnderFloorAirDistributionInterior(IDFBaseModel):
             'note': 'Name of Zone with underfloor air distribution',
         },
     )
-    number_of_diffusers: float | Literal['', 'Autocalculate'] | None = Field(
+    number_of_diffusers: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={'note': 'Total number of diffusers in this zone'},
     )
-    power_per_plume: float | Literal['', 'Autocalculate'] | None = Field(
-        default='Autocalculate', json_schema_extra={'units': 'W'}
+    power_per_plume: Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None = (
+        Field(default='Autocalculate', json_schema_extra={'units': 'W'})
     )
-    design_effective_area_of_diffuser: float | Literal['', 'Autocalculate'] | None = (
-        Field(default='Autocalculate', json_schema_extra={'units': 'm2'})
-    )
-    diffuser_slot_angle_from_vertical: float | Literal['', 'Autocalculate'] | None = (
-        Field(default='Autocalculate', json_schema_extra={'units': 'deg'})
-    )
+    design_effective_area_of_diffuser: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(default='Autocalculate', json_schema_extra={'units': 'm2'})
+    diffuser_slot_angle_from_vertical: (
+        Annotated[float, Ge(0.0), Le(90.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(default='Autocalculate', json_schema_extra={'units': 'deg'})
     thermostat_height: float | None = Field(
         default=1.2,
         gt=0.0,
@@ -1037,7 +1042,9 @@ class RoomAirSettingsUnderFloorAirDistributionInterior(IDFBaseModel):
         ]
         | None
     ) = Field(default='Swirl')
-    transition_height: float | Literal['', 'Autocalculate'] | None = Field(
+    transition_height: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default=1.7,
         json_schema_extra={
             'units': 'm',

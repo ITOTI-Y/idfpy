@@ -7,8 +7,9 @@ Group: Pumps
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -32,12 +33,14 @@ class HeaderedPumpsConstantSpeed(IDFBaseModel):
     name: str = Field(...)
     inlet_node_name: str = Field(...)
     outlet_node_name: str = Field(...)
-    total_design_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'If the field is not autosized set to the flow rate to the total flow when all pumps are running at full load',
-        },
+    total_design_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'If the field is not autosized set to the flow rate to the total flow when all pumps are running at full load',
+            },
+        )
     )
     number_of_pumps_in_bank: int | None = Field(default=None)
     flow_sequencing_control_scheme: Literal['', 'Sequential'] | None = Field(
@@ -151,12 +154,14 @@ class HeaderedPumpsVariableSpeed(IDFBaseModel):
     name: str = Field(...)
     inlet_node_name: str = Field(...)
     outlet_node_name: str = Field(...)
-    total_design_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'If the field is not autosized set to the flow rate to the total flow when all pumps are running at full load',
-        },
+    total_design_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'If the field is not autosized set to the flow rate to the total flow when all pumps are running at full load',
+            },
+        )
     )
     number_of_pumps_in_bank: int | None = Field(default=None)
     flow_sequencing_control_scheme: Literal['', 'Sequential'] | None = Field(
@@ -281,7 +286,7 @@ class PumpConstantSpeed(IDFBaseModel):
     name: str = Field(...)
     inlet_node_name: str = Field(...)
     outlet_node_name: str = Field(...)
-    design_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'm3/s'}
     )
     design_pump_head: float | None = Field(
@@ -419,8 +424,8 @@ class PumpVariableSpeed(IDFBaseModel):
     name: str = Field(...)
     inlet_node_name: str = Field(...)
     outlet_node_name: str = Field(...)
-    design_maximum_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
+    design_maximum_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(default=None, json_schema_extra={'units': 'm3/s'})
     )
     design_pump_head: float | None = Field(
         default=179352.0,
@@ -644,7 +649,9 @@ class PumpVariableSpeedCondensate(IDFBaseModel):
     name: str = Field(...)
     inlet_node_name: str = Field(...)
     outlet_node_name: str = Field(...)
-    design_steam_volume_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_steam_volume_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',

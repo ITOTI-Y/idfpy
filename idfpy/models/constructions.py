@@ -7,8 +7,9 @@ Group: Surface Construction Elements
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt
 from pydantic import Field
 
 from idfpy.ext.construction.mixins import ConstructionLayersMixin
@@ -2435,12 +2436,12 @@ class MaterialPropertyMoisturePenetrationDepthSettings(IDFBaseModel):
     moisture_equation_coefficient_d: float = Field(
         ..., json_schema_extra={'units': 'dimensionless'}
     )
-    surface_layer_penetration_depth: float | Literal['', 'Autocalculate'] | None = (
-        Field(default='Autocalculate', json_schema_extra={'units': 'm'})
-    )
-    deep_layer_penetration_depth: float | Literal['', 'Autocalculate'] | None = Field(
-        default='Autocalculate', json_schema_extra={'units': 'm'}
-    )
+    surface_layer_penetration_depth: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(default='Autocalculate', json_schema_extra={'units': 'm'})
+    deep_layer_penetration_depth: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(default='Autocalculate', json_schema_extra={'units': 'm'})
     coating_layer_thickness: float = Field(
         ..., ge=0.0, json_schema_extra={'units': 'm'}
     )
@@ -4013,17 +4014,17 @@ class WindowMaterialGlazingEquivalentLayer(IDFBaseModel):
             'note': 'Used only when Optical Data Type = SpectralAverage Back Side is side closest to zone air',
         },
     )
-    diffuse_diffuse_solar_transmittance: float | Literal['', 'Autocalculate'] | None = (
-        Field(
-            default='Autocalculate',
-            json_schema_extra={
-                'units': 'dimensionless',
-                'note': 'Used only when Optical Data Type = SpectralAverage If this field is autocalculate, then the diffuse-diffuse solar transmittance is automatically estimated from other inputs and used in subsequent c...',
-            },
-        )
+    diffuse_diffuse_solar_transmittance: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
+        default='Autocalculate',
+        json_schema_extra={
+            'units': 'dimensionless',
+            'note': 'Used only when Optical Data Type = SpectralAverage If this field is autocalculate, then the diffuse-diffuse solar transmittance is automatically estimated from other inputs and used in subsequent c...',
+        },
     )
     front_side_diffuse_diffuse_solar_reflectance: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(
         default='Autocalculate',
         json_schema_extra={
@@ -4032,7 +4033,7 @@ class WindowMaterialGlazingEquivalentLayer(IDFBaseModel):
         },
     )
     back_side_diffuse_diffuse_solar_reflectance: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(
         default='Autocalculate',
         json_schema_extra={
@@ -4041,7 +4042,7 @@ class WindowMaterialGlazingEquivalentLayer(IDFBaseModel):
         },
     )
     diffuse_diffuse_visible_solar_transmittance: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(
         default='Autocalculate',
         json_schema_extra={
@@ -4050,7 +4051,7 @@ class WindowMaterialGlazingEquivalentLayer(IDFBaseModel):
         },
     )
     front_side_diffuse_diffuse_visible_solar_reflectance: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(
         default='Autocalculate',
         json_schema_extra={
@@ -4059,7 +4060,7 @@ class WindowMaterialGlazingEquivalentLayer(IDFBaseModel):
         },
     )
     back_side_diffuse_diffuse_visible_solar_reflectance: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(
         default='Autocalculate',
         json_schema_extra={
@@ -4305,7 +4306,7 @@ class WindowMaterialScreenEquivalentLayer(IDFBaseModel):
         },
     )
     screen_beam_beam_solar_transmittance: (
-        float | Literal['', 'Autocalculate'] | None
+        Annotated[float, Ge(0.0), Lt(1.0)] | Literal['', 'Autocalculate'] | None
     ) = Field(
         default='Autocalculate',
         json_schema_extra={

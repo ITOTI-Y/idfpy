@@ -7,8 +7,9 @@ Group: Plant Heating and Cooling Equipment
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -66,7 +67,7 @@ class BoilerHotWater(IDFBaseModel):
         'OtherFuel2',
         'Propane',
     ] = Field(...)
-    nominal_capacity: float | Literal['Autosize'] | None = Field(
+    nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'W'}
     )
     nominal_thermal_efficiency: float = Field(
@@ -86,9 +87,9 @@ class BoilerHotWater(IDFBaseModel):
             'note': 'Linear, Quadratic and Cubic efficiency curves are solely a function of PLR. All other efficiency curve types are a function of PLR and boiler water temperature. Linear = C1 + C2*PLR Quadratic = C1 ...',
         },
     )
-    design_water_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    design_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     minimum_part_load_ratio: float | None = Field(default=0.0, ge=0.0)
     maximum_part_load_ratio: float | None = Field(default=1.0, ge=0.0)
     optimum_part_load_ratio: float | None = Field(default=1.0, ge=0.0)
@@ -970,10 +971,10 @@ class ChillerAbsorption(IDFBaseModel):
     _idf_object_type: ClassVar[str] = 'Chiller:Absorption'
     _provider_fields: ClassVar[frozenset[str]] = frozenset({'name'})
     name: str = Field(...)
-    nominal_capacity: float | Literal['Autosize'] = Field(
+    nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
-    nominal_pumping_power: float | Literal['Autosize'] = Field(
+    nominal_pumping_power: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
     chilled_water_inlet_node_name: str = Field(...)
@@ -986,14 +987,18 @@ class ChillerAbsorption(IDFBaseModel):
     design_condenser_inlet_temperature: float | None = Field(
         default=None, json_schema_extra={'units': 'C'}
     )
-    design_chilled_water_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_chilled_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'For variable volume this is the max flow & for constant flow this is the flow.',
         },
     )
-    design_condenser_water_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_condenser_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -1040,9 +1045,9 @@ class ChillerAbsorption(IDFBaseModel):
             'note': 'The Generator side of the chiller can be connected to a hot water or steam plant where the generator inlet and outlet nodes are connected to a plant loop. If the generator is not connected to a pla...'
         },
     )
-    design_generator_fluid_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
-    )
+    design_generator_fluid_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(default=None, json_schema_extra={'units': 'm3/s'})
     degree_of_subcooling_in_steam_generator: float | None = Field(
         default=1.0,
         json_schema_extra={
@@ -1068,10 +1073,10 @@ class ChillerAbsorptionIndirect(IDFBaseModel):
     _idf_object_type: ClassVar[str] = 'Chiller:Absorption:Indirect'
     _provider_fields: ClassVar[frozenset[str]] = frozenset({'name'})
     name: str = Field(...)
-    nominal_capacity: float | Literal['Autosize'] = Field(
+    nominal_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
-    nominal_pumping_power: float | Literal['Autosize'] = Field(
+    nominal_pumping_power: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
     chilled_water_inlet_node_name: str = Field(...)
@@ -1102,16 +1107,18 @@ class ChillerAbsorptionIndirect(IDFBaseModel):
             'note': 'Capacity is adjusted when leaving chilled water temperature is below minimum.',
         },
     )
-    design_chilled_water_flow_rate: float | Literal['', 'Autosize'] | None = Field(
+    design_chilled_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'm3/s',
             'note': 'For variable flow this is the max flow & for constant flow this is the flow.',
         },
     )
-    design_condenser_water_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    design_condenser_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     chiller_flow_mode: (
         Literal['', 'ConstantFlow', 'LeavingSetpointModulated', 'NotModulated'] | None
     ) = Field(
@@ -1323,7 +1330,7 @@ class ChillerCombustionTurbine(IDFBaseModel):
     condenser_type: (
         Literal['', 'AirCooled', 'EvaporativelyCooled', 'WaterCooled'] | None
     ) = Field(default='AirCooled')
-    nominal_capacity: float | Literal['Autosize'] = Field(
+    nominal_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
     nominal_cop: float = Field(..., gt=0.0, json_schema_extra={'units': 'W/W'})
@@ -1341,14 +1348,18 @@ class ChillerCombustionTurbine(IDFBaseModel):
     design_chilled_water_outlet_temperature: float | None = Field(
         default=None, json_schema_extra={'units': 'C'}
     )
-    design_chilled_water_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_chilled_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'For variable volume this is the max flow & for constant flow this is the flow.',
         },
     )
-    design_condenser_water_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_condenser_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -1405,9 +1416,9 @@ class ChillerCombustionTurbine(IDFBaseModel):
     coefficient_2_of_u_factor_times_area_curve: float | None = Field(
         default=None, le=2.0, json_schema_extra={'note': 'typical value .9'}
     )
-    gas_turbine_engine_capacity: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'W'}
-    )
+    gas_turbine_engine_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(default=None, json_schema_extra={'units': 'W'})
     maximum_exhaust_flow_per_unit_of_power_output: float | None = Field(
         default=None, json_schema_extra={'units': '(kg/s)/W'}
     )
@@ -1417,14 +1428,14 @@ class ChillerCombustionTurbine(IDFBaseModel):
     fuel_higher_heating_value: float | None = Field(
         default=None, json_schema_extra={'units': 'kJ/kg'}
     )
-    design_heat_recovery_water_flow_rate: float | Literal['', 'Autosize'] | None = (
-        Field(
-            default=0.0,
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'If non-zero, then the heat recovery inlet and outlet node names must be entered.',
-            },
-        )
+    design_heat_recovery_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
+        default=0.0,
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'If non-zero, then the heat recovery inlet and outlet node names must be entered.',
+        },
     )
     heat_recovery_inlet_node_name: str | None = Field(default=None)
     heat_recovery_outlet_node_name: str | None = Field(default=None)
@@ -1514,18 +1525,22 @@ class ChillerConstantCOP(IDFBaseModel):
     _idf_object_type: ClassVar[str] = 'Chiller:ConstantCOP'
     _provider_fields: ClassVar[frozenset[str]] = frozenset({'name'})
     name: str = Field(...)
-    nominal_capacity: float | Literal['Autosize'] = Field(
+    nominal_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
     nominal_cop: float = Field(..., gt=0.0, json_schema_extra={'units': 'W/W'})
-    design_chilled_water_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_chilled_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'For variable volume this is the maximum flow and for constant flow this is the flow.',
         },
     )
-    design_condenser_water_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_condenser_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -1623,7 +1638,7 @@ class ChillerElectric(IDFBaseModel):
     condenser_type: (
         Literal['', 'AirCooled', 'EvaporativelyCooled', 'WaterCooled'] | None
     ) = Field(default='AirCooled')
-    nominal_capacity: float | Literal['Autosize'] = Field(
+    nominal_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
     nominal_cop: float = Field(..., gt=0.0, json_schema_extra={'units': 'W/W'})
@@ -1641,14 +1656,18 @@ class ChillerElectric(IDFBaseModel):
     design_chilled_water_outlet_temperature: float | None = Field(
         default=None, json_schema_extra={'units': 'C'}
     )
-    design_chilled_water_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_chilled_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'For variable volume this is the maximum flow & for constant flow this is the flow.',
         },
     )
-    design_condenser_fluid_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_condenser_fluid_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -1675,14 +1694,14 @@ class ChillerElectric(IDFBaseModel):
             'note': 'Select operating mode for fluid flow through the chiller. "NotModulated" is for either variable or constant pumping with flow controlled by the external plant system. "ConstantFlow" is for constant...'
         },
     )
-    design_heat_recovery_water_flow_rate: float | Literal['', 'Autosize'] | None = (
-        Field(
-            default=0.0,
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'If non-zero, then the heat recovery inlet and outlet node names must be entered. Heat recovery is only available with Condenser Type = WaterCooled.',
-            },
-        )
+    design_heat_recovery_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
+        default=0.0,
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'If non-zero, then the heat recovery inlet and outlet node names must be entered. Heat recovery is only available with Condenser Type = WaterCooled.',
+        },
     )
     heat_recovery_inlet_node_name: str | None = Field(default=None)
     heat_recovery_outlet_node_name: str | None = Field(default=None)
@@ -1807,7 +1826,7 @@ class ChillerElectricASHRAE205(IDFBaseModel):
     performance_interpolation_method: Literal['', 'Cubic', 'Linear'] | None = Field(
         default='Linear'
     )
-    rated_capacity: float | Literal['', 'Autosize'] | None = Field(
+    rated_capacity: Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'W',
@@ -1841,13 +1860,13 @@ class ChillerElectricASHRAE205(IDFBaseModel):
     chilled_water_inlet_node_name: str = Field(...)
     chilled_water_outlet_node_name: str = Field(...)
     chilled_water_maximum_requested_flow_rate: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     condenser_inlet_node_name: str | None = Field(default=None)
     condenser_outlet_node_name: str | None = Field(default=None)
-    condenser_maximum_requested_flow_rate: float | Literal['', 'Autosize'] | None = (
-        Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
-    )
+    condenser_maximum_requested_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     chiller_flow_mode: (
         Literal['', 'ConstantFlow', 'LeavingSetpointModulated', 'NotModulated'] | None
     ) = Field(
@@ -1924,7 +1943,7 @@ class ChillerElectricEIR(IDFBaseModel):
     _idf_object_type: ClassVar[str] = 'Chiller:Electric:EIR'
     _provider_fields: ClassVar[frozenset[str]] = frozenset({'name'})
     name: str = Field(...)
-    reference_capacity: float | Literal['Autosize'] = Field(
+    reference_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
     reference_cop: float = Field(
@@ -1941,10 +1960,12 @@ class ChillerElectricEIR(IDFBaseModel):
     reference_entering_condenser_fluid_temperature: float | None = Field(
         default=29.4, json_schema_extra={'units': 'C'}
     )
-    reference_chilled_water_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
-    )
-    reference_condenser_fluid_flow_rate: float | Literal['Autosize'] | None = Field(
+    reference_chilled_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(default=None, json_schema_extra={'units': 'm3/s'})
+    reference_condenser_fluid_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -2046,14 +2067,14 @@ class ChillerElectricEIR(IDFBaseModel):
             'note': 'Select operating mode for fluid flow through the chiller. "NotModulated" is for either variable or constant pumping with flow controlled by the external plant system. "ConstantFlow" is for constant...'
         },
     )
-    design_heat_recovery_water_flow_rate: float | Literal['', 'Autosize'] | None = (
-        Field(
-            default=0.0,
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'If non-zero, then the heat recovery inlet and outlet node names must be entered. Heat recovery is only available with Condenser Type = WaterCooled.',
-            },
-        )
+    design_heat_recovery_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
+        default=0.0,
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'If non-zero, then the heat recovery inlet and outlet node names must be entered. Heat recovery is only available with Condenser Type = WaterCooled.',
+        },
     )
     heat_recovery_inlet_node_name: str | None = Field(default=None)
     heat_recovery_outlet_node_name: str | None = Field(default=None)
@@ -2273,7 +2294,7 @@ class ChillerElectricReformulatedEIR(IDFBaseModel):
     _idf_object_type: ClassVar[str] = 'Chiller:Electric:ReformulatedEIR'
     _provider_fields: ClassVar[frozenset[str]] = frozenset({'name'})
     name: str = Field(...)
-    reference_capacity: float | Literal['Autosize'] = Field(
+    reference_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
     reference_cop: float = Field(
@@ -2290,12 +2311,12 @@ class ChillerElectricReformulatedEIR(IDFBaseModel):
     reference_leaving_condenser_water_temperature: float | None = Field(
         default=35.0, json_schema_extra={'units': 'C'}
     )
-    reference_chilled_water_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
-    )
-    reference_condenser_water_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
-    )
+    reference_chilled_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(default=None, json_schema_extra={'units': 'm3/s'})
+    reference_condenser_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(default=None, json_schema_extra={'units': 'm3/s'})
     cooling_capacity_function_of_temperature_curve_name: BivariateFunctionsRef = Field(
         ...,
         json_schema_extra={
@@ -2380,14 +2401,14 @@ class ChillerElectricReformulatedEIR(IDFBaseModel):
             'note': 'Select operating mode for fluid flow through the chiller. "NotModulated" is for either variable or constant pumping with flow controlled by the external plant system. "ConstantFlow" is for constant...'
         },
     )
-    design_heat_recovery_water_flow_rate: float | Literal['', 'Autosize'] | None = (
-        Field(
-            default=0.0,
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'If non-zero, then the heat recovery inlet and outlet node names must be entered.',
-            },
-        )
+    design_heat_recovery_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
+        default=0.0,
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'If non-zero, then the heat recovery inlet and outlet node names must be entered.',
+        },
     )
     heat_recovery_inlet_node_name: str | None = Field(default=None)
     heat_recovery_outlet_node_name: str | None = Field(default=None)
@@ -2576,7 +2597,7 @@ class ChillerEngineDriven(IDFBaseModel):
     condenser_type: (
         Literal['', 'AirCooled', 'EvaporativelyCooled', 'WaterCooled'] | None
     ) = Field(default='AirCooled')
-    nominal_capacity: float | Literal['Autosize'] = Field(
+    nominal_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
     nominal_cop: float = Field(
@@ -2598,14 +2619,18 @@ class ChillerEngineDriven(IDFBaseModel):
     design_chilled_water_outlet_temperature: float | None = Field(
         default=None, json_schema_extra={'units': 'C'}
     )
-    design_chilled_water_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_chilled_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'For variable volume this is the maximum flow and for constant flow this is the flow.',
         },
     )
-    design_condenser_water_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_condenser_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -2692,14 +2717,14 @@ class ChillerEngineDriven(IDFBaseModel):
     fuel_higher_heating_value: float | None = Field(
         default=None, json_schema_extra={'units': 'kJ/kg'}
     )
-    design_heat_recovery_water_flow_rate: float | Literal['', 'Autosize'] | None = (
-        Field(
-            default=0.0,
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'If non-zero, then the heat recovery inlet and outlet node names must be entered.',
-            },
-        )
+    design_heat_recovery_water_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
+        default=0.0,
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'If non-zero, then the heat recovery inlet and outlet node names must be entered.',
+        },
     )
     heat_recovery_inlet_node_name: str | None = Field(default=None)
     heat_recovery_outlet_node_name: str | None = Field(default=None)
@@ -3422,9 +3447,9 @@ class ChillerHeaterPerformanceElectricEIR(IDFBaseModel):
     _idf_object_type: ClassVar[str] = 'ChillerHeaterPerformance:Electric:EIR'
     _provider_fields: ClassVar[frozenset[str]] = frozenset({'name'})
     name: str = Field(...)
-    reference_cooling_mode_evaporator_capacity: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'W'}
-    )
+    reference_cooling_mode_evaporator_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(..., json_schema_extra={'units': 'W'})
     reference_cooling_mode_cop: float = Field(
         ...,
         gt=0.0,
@@ -3487,12 +3512,12 @@ class ChillerHeaterPerformanceElectricEIR(IDFBaseModel):
             },
         )
     )
-    design_chilled_water_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
-    )
-    design_condenser_water_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None, json_schema_extra={'units': 'm3/s'}
-    )
+    design_chilled_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(default=None, json_schema_extra={'units': 'm3/s'})
+    design_condenser_water_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(default=None, json_schema_extra={'units': 'm3/s'})
     design_hot_water_flow_rate: float | None = Field(
         default=0.0, ge=0.0, json_schema_extra={'units': 'm3/s'}
     )
@@ -3670,7 +3695,7 @@ class DistrictCooling(IDFBaseModel):
     name: str = Field(...)
     chilled_water_inlet_node_name: str = Field(...)
     chilled_water_outlet_node_name: str = Field(...)
-    nominal_capacity: float | Literal['Autosize'] | None = Field(
+    nominal_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'W'}
     )
     capacity_fraction_schedule_name: ScheduleNamesRef | None = Field(
@@ -3700,7 +3725,7 @@ class DistrictHeatingSteam(IDFBaseModel):
     name: str = Field(...)
     steam_inlet_node_name: str = Field(...)
     steam_outlet_node_name: str = Field(...)
-    nominal_capacity: float | Literal['Autosize'] | None = Field(
+    nominal_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'W'}
     )
     capacity_fraction_schedule_name: ScheduleNamesRef | None = Field(
@@ -3730,7 +3755,7 @@ class DistrictHeatingWater(IDFBaseModel):
     name: str = Field(...)
     hot_water_inlet_node_name: str = Field(...)
     hot_water_outlet_node_name: str = Field(...)
-    nominal_capacity: float | Literal['Autosize'] | None = Field(
+    nominal_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'W'}
     )
     capacity_fraction_schedule_name: ScheduleNamesRef | None = Field(
@@ -3806,7 +3831,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'inlet air dry-bulb temperature corresponding to rated heat pump performance (capacity, COP).',
         },
     )
-    rated_air_flow_rate_in_heating_mode: float | Literal['', 'Autosize'] | None = Field(
+    rated_air_flow_rate_in_heating_mode: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'm3/s',
@@ -3820,14 +3847,14 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'outlet water temperature corresponding to rated heat pump performance (heating capacity, COP).',
         },
     )
-    rated_water_flow_rate_in_heating_mode: float | Literal['', 'Autosize'] | None = (
-        Field(
-            default='Autosize',
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'Condenser water flow rate corresponding to rated heat pump performance (capacity, COP).',
-            },
-        )
+    rated_water_flow_rate_in_heating_mode: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
+        default='Autosize',
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'Condenser water flow rate corresponding to rated heat pump performance (capacity, COP).',
+        },
     )
     minimum_outdoor_air_temperature_in_heating_mode: float | None = Field(
         default=-30.0,
@@ -3873,7 +3900,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'inlet air dry-bulb temperature corresponding to rated heat pump performance (capacity, COP).',
         },
     )
-    rated_air_flow_rate_in_cooling_mode: float | Literal['', 'Autosize'] | None = Field(
+    rated_air_flow_rate_in_cooling_mode: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'm3/s',
@@ -3887,14 +3916,14 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'inlet water temperature corresponding to rated performance (heating capacity, COP).',
         },
     )
-    rated_water_flow_rate_in_cooling_mode: float | Literal['', 'Autosize'] | None = (
-        Field(
-            default='Autosize',
-            json_schema_extra={
-                'units': 'm3/s',
-                'note': 'Condenser water flow rate corresponding to rated heat pump performance (capacity, COP).',
-            },
-        )
+    rated_water_flow_rate_in_cooling_mode: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
+        default='Autosize',
+        json_schema_extra={
+            'units': 'm3/s',
+            'note': 'Condenser water flow rate corresponding to rated heat pump performance (capacity, COP).',
+        },
     )
     minimum_outdoor_air_temperature_in_cooling_mode: float | None = Field(
         default=-30.0,
@@ -4033,9 +4062,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': "the number of speed levels in heating mode if there's only cooling component, set this field to 0"
         },
     )
-    rated_heating_capacity_at_speed_1: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
-    )
+    rated_heating_capacity_at_speed_1: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'W'})
     rated_cop_for_heating_at_speed_1: float | None = Field(
         default=3.0, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
@@ -4066,9 +4095,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'EIRFPLR - Fuel Energy Input Ratio Function of Part Load Ratio(PLR) Curve Name, which is a cubic curve or a lookup table.',
         },
     )
-    rated_heating_capacity_at_speed_2: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
-    )
+    rated_heating_capacity_at_speed_2: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'W'})
     rated_cop_for_heating_at_speed_2: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
@@ -4099,9 +4128,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'EIRFPLR - Fuel Energy Input Ratio Function of Part Load Ratio(PLR) Curve Name, which is a cubic curve or a lookup table.',
         },
     )
-    rated_heating_capacity_at_speed_3: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
-    )
+    rated_heating_capacity_at_speed_3: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'W'})
     rated_cop_for_heating_at_speed_3: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
@@ -4132,9 +4161,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'EIRFPLR - Fuel Energy Input Ratio Function of Part Load Ratio(PLR) Curve Name, which is a cubic curve or a lookup table.',
         },
     )
-    rated_heating_capacity_at_speed_4: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
-    )
+    rated_heating_capacity_at_speed_4: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'W'})
     rated_cop_for_heating_at_speed_4: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
@@ -4165,9 +4194,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'EIRFPLR - Fuel Energy Input Ratio Function of Part Load Ratio(PLR) Curve Name, which is a cubic curve or a lookup table.',
         },
     )
-    rated_heating_capacity_at_speed_5: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
-    )
+    rated_heating_capacity_at_speed_5: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'W'})
     rated_cop_for_heating_at_speed_5: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
@@ -4240,9 +4269,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': "the number of speed levels in cooling mode if there's only heating component, set this field to 0"
         },
     )
-    rated_cooling_capacity_at_speed_1: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
-    )
+    rated_cooling_capacity_at_speed_1: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'W'})
     rated_cop_for_cooling_at_speed_1: float | None = Field(
         default=3.0, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
@@ -4273,9 +4302,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'EIRFPLR - Fuel Energy Input Ratio Function of Part Load Ratio(PLR) Curve Name, which is a cubic curve or a lookup table.',
         },
     )
-    rated_cooling_capacity_at_speed_2: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
-    )
+    rated_cooling_capacity_at_speed_2: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'W'})
     rated_cop_for_cooling_at_speed_2: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
@@ -4306,9 +4335,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'EIRFPLR - Fuel Energy Input Ratio Function of Part Load Ratio(PLR) Curve Name, which is a cubic curve or a lookup table.',
         },
     )
-    rated_cooling_capacity_at_speed_3: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
-    )
+    rated_cooling_capacity_at_speed_3: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'W'})
     rated_cop_for_cooling_at_speed_3: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
@@ -4339,9 +4368,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'EIRFPLR - Fuel Energy Input Ratio Function of Part Load Ratio(PLR) Curve Name, which is a cubic curve or a lookup table.',
         },
     )
-    rated_cooling_capacity_at_speed_4: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
-    )
+    rated_cooling_capacity_at_speed_4: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'W'})
     rated_cop_for_cooling_at_speed_4: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
@@ -4372,9 +4401,9 @@ class HeatPumpAirToWater(IDFBaseModel):
             'note': 'EIRFPLR - Fuel Energy Input Ratio Function of Part Load Ratio(PLR) Curve Name, which is a cubic curve or a lookup table.',
         },
     )
-    rated_cooling_capacity_at_speed_5: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
-    )
+    rated_cooling_capacity_at_speed_5: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'W'})
     rated_cop_for_cooling_at_speed_5: float | None = Field(
         default=None, gt=0.0, json_schema_extra={'units': 'W/W'}
     )
@@ -5035,12 +5064,14 @@ class HeatPumpAirToWaterFuelFiredCooling(IDFBaseModel):
             'note': 'Any text may be used here to categorize the end-uses in the ABUPS End Uses by Subcategory table.'
         },
     )
-    nominal_cooling_capacity: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'Nominal Cooling Capacity in [W] (autosizable)',
-        },
+    nominal_cooling_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'Nominal Cooling Capacity in [W] (autosizable)',
+            },
+        )
     )
     nominal_cop: float | None = Field(
         default=1.0,
@@ -5050,7 +5081,7 @@ class HeatPumpAirToWaterFuelFiredCooling(IDFBaseModel):
             'note': 'Nominal COP (Coefficient of Performance)',
         },
     )
-    design_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -5331,12 +5362,14 @@ class HeatPumpAirToWaterFuelFiredHeating(IDFBaseModel):
             'note': 'Any text may be used here to categorize the end-uses in the ABUPS End Uses by Subcategory table.'
         },
     )
-    nominal_heating_capacity: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'W',
-            'note': 'Nominal Heating Capacity in [W] (autosizable)',
-        },
+    nominal_heating_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'W',
+                'note': 'Nominal Heating Capacity in [W] (autosizable)',
+            },
+        )
     )
     nominal_cop: float | None = Field(
         default=1.0,
@@ -5346,7 +5379,7 @@ class HeatPumpAirToWaterFuelFiredHeating(IDFBaseModel):
             'note': 'Nominal COP (Coefficient of Performance)',
         },
     )
-    design_flow_rate: float | Literal['Autosize'] | None = Field(
+    design_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -5645,25 +5678,29 @@ class HeatPumpPlantLoopEIRCooling(IDFBaseModel):
             'note': 'This field allows the user to specify a companion heating object for this cooling object. The companion is used in sizing the heat pump as well as to allow checks for unexpected simultaneous operat...',
         },
     )
-    load_side_reference_flow_rate: float | Literal['', 'Autosize'] | None = Field(
+    load_side_reference_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'm3/s',
             'note': 'This component is currently a constant-flow device, meaning it will always try to request the full design flow from the central plant manager.',
         },
     )
-    source_side_reference_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
-    heat_recovery_reference_flow_rate: float | Literal['', 'Autosize'] | None = Field(
+    source_side_reference_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
+    heat_recovery_reference_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'm3/s',
             'note': 'Not available with water source condenser type',
         },
     )
-    reference_capacity: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
+    reference_capacity: Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None = (
+        Field(default='Autosize', json_schema_extra={'units': 'W'})
     )
     reference_coefficient_of_performance: float | None = Field(
         default=3.0, gt=0.0, json_schema_extra={'units': 'W/W'}
@@ -5916,25 +5953,29 @@ class HeatPumpPlantLoopEIRHeating(IDFBaseModel):
             'note': 'This field allows the user to specify a companion cooling object for this heating object. The companion is used in sizing the heat pump as well as to allow checks for unexpected simultaneous operat...',
         },
     )
-    load_side_reference_flow_rate: float | Literal['', 'Autosize'] | None = Field(
+    load_side_reference_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'm3/s',
             'note': 'This component is currently a constant-flow device, meaning it will always try to request the full design flow from the central plant manager.',
         },
     )
-    source_side_reference_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
-    heat_recovery_reference_flow_rate: float | Literal['', 'Autosize'] | None = Field(
+    source_side_reference_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
+    heat_recovery_reference_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'm3/s',
             'note': 'Not available with water source condenser type',
         },
     )
-    reference_capacity: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'W'}
+    reference_capacity: Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None = (
+        Field(default='Autosize', json_schema_extra={'units': 'W'})
     )
     reference_coefficient_of_performance: float | None = Field(
         default=3.0, gt=0.0, json_schema_extra={'units': 'W/W'}
@@ -6272,18 +6313,18 @@ class HeatPumpWaterToWaterEquationFitCooling(IDFBaseModel):
     source_side_outlet_node_name: str = Field(...)
     load_side_inlet_node_name: str = Field(...)
     load_side_outlet_node_name: str = Field(...)
-    reference_load_side_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    reference_load_side_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
-    reference_source_side_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    reference_source_side_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
-    reference_cooling_capacity: float | Literal['Autosize'] = Field(
+    reference_cooling_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
-    reference_cooling_power_consumption: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'W'}
-    )
+    reference_cooling_power_consumption: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(..., json_schema_extra={'units': 'W'})
     cooling_capacity_curve_name: QuadvariateFunctionsRef = Field(
         ..., json_schema_extra={'object_list': ['QuadvariateFunctions']}
     )
@@ -6354,18 +6395,18 @@ class HeatPumpWaterToWaterEquationFitHeating(IDFBaseModel):
     source_side_outlet_node_name: str = Field(...)
     load_side_inlet_node_name: str = Field(...)
     load_side_outlet_node_name: str = Field(...)
-    reference_load_side_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    reference_load_side_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
-    reference_source_side_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    reference_source_side_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
-    reference_heating_capacity: float | Literal['Autosize'] = Field(
+    reference_heating_capacity: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'W'}
     )
-    reference_heating_power_consumption: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'W'}
-    )
+    reference_heating_power_consumption: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize']
+    ) = Field(..., json_schema_extra={'units': 'W'})
     heating_capacity_curve_name: QuadvariateFunctionsRef = Field(
         ..., json_schema_extra={'object_list': ['QuadvariateFunctions']}
     )
@@ -6560,7 +6601,7 @@ class PlantComponentTemperatureSource(IDFBaseModel):
     outlet_node: str = Field(
         ..., json_schema_extra={'note': 'Name of the source outlet node'}
     )
-    design_volume_flow_rate: float | Literal['Autosize'] = Field(
+    design_volume_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'm3/s',

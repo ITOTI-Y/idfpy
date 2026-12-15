@@ -7,8 +7,9 @@ Group: Zone Airflow
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -1839,7 +1840,9 @@ class ZoneVentilationWindandStackOpenArea(IDFBaseModel):
             'note': 'This schedule contains the fraction values applied to the opening area given in the previous input field (0.0 - 1.0). If blank, defaults to always 1.0',
         },
     )
-    opening_effectiveness: float | Literal['', 'Autocalculate'] | None = Field(
+    opening_effectiveness: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
         default='Autocalculate',
         json_schema_extra={
             'units': 'dimensionless',
@@ -1863,13 +1866,13 @@ class ZoneVentilationWindandStackOpenArea(IDFBaseModel):
             'note': 'This is the height difference between the midpoint of an opening and the neutral pressure level. "DH" in the stack equation.',
         },
     )
-    discharge_coefficient_for_opening: float | Literal['', 'Autocalculate'] | None = (
-        Field(
-            default='Autocalculate',
-            json_schema_extra={
-                'note': 'This is the discharge coefficient used to calculate stack effect. "Cd" in the stack equation and the maximum value is 1.0. When the input is Autocalculate, the following equation is used to calcula...'
-            },
-        )
+    discharge_coefficient_for_opening: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(
+        default='Autocalculate',
+        json_schema_extra={
+            'note': 'This is the discharge coefficient used to calculate stack effect. "Cd" in the stack equation and the maximum value is 1.0. When the input is Autocalculate, the following equation is used to calcula...'
+        },
     )
     minimum_indoor_temperature: float | None = Field(
         default=-100.0,

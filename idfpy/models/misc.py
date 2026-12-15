@@ -7,8 +7,9 @@ Group: Variable Refrigerant Flow Equipment
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -355,7 +356,9 @@ class AirConditionerVariableRefrigerantFlow(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available. Enter the name of a schedule that defines the a...',
         },
     )
-    gross_rated_total_cooling_capacity: float | Literal['Autosize'] | None = Field(
+    gross_rated_total_cooling_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -773,7 +776,9 @@ class AirConditionerVariableRefrigerantFlow(IDFBaseModel):
             'note': 'Fraction of time in defrost mode. Only applicable if timed defrost control is specified.',
         },
     )
-    resistive_defrost_heater_capacity: float | Literal['', 'Autosize'] | None = Field(
+    resistive_defrost_heater_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default=0.0,
         json_schema_extra={
             'units': 'W',
@@ -823,7 +828,9 @@ class AirConditionerVariableRefrigerantFlow(IDFBaseModel):
             'note': 'Enter the effectiveness of the evaporatively cooled condenser. This field is only used when the Condenser Type = EvaporativelyCooled.',
         },
     )
-    evaporative_condenser_air_flow_rate: float | Literal['Autosize'] | None = Field(
+    evaporative_condenser_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -831,7 +838,7 @@ class AirConditionerVariableRefrigerantFlow(IDFBaseModel):
         },
     )
     evaporative_condenser_pump_rated_power_consumption: (
-        float | Literal['', 'Autosize'] | None
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(
         default=0.0,
         json_schema_extra={
@@ -1408,7 +1415,9 @@ class AirConditionerVariableRefrigerantFlowFluidTemperatureControl(IDFBaseModel)
     refrigerant_type: FluidNamesRef | None = Field(
         default='R410A', json_schema_extra={'object_list': ['FluidNames']}
     )
-    rated_evaporative_capacity: float | Literal['', 'Autosize'] | None = Field(
+    rated_evaporative_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default=40000.0,
         json_schema_extra={
             'units': 'W',
@@ -1622,7 +1631,9 @@ class AirConditionerVariableRefrigerantFlowFluidTemperatureControl(IDFBaseModel)
             'note': 'Fraction of time in defrost mode Only applicable if timed defrost control is specified'
         },
     )
-    resistive_defrost_heater_capacity: float | Literal['', 'Autosize'] | None = Field(
+    resistive_defrost_heater_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default=0.0,
         json_schema_extra={
             'units': 'W',
@@ -1754,7 +1765,9 @@ class AirConditionerVariableRefrigerantFlowFluidTemperatureControlHR(IDFBaseMode
     refrigerant_type: FluidNamesRef | None = Field(
         default='R410A', json_schema_extra={'object_list': ['FluidNames']}
     )
-    rated_evaporative_capacity: float | Literal['', 'Autosize'] | None = Field(
+    rated_evaporative_capacity: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default=40000.0,
         json_schema_extra={
             'units': 'W',
@@ -2002,7 +2015,9 @@ class AirConditionerVariableRefrigerantFlowFluidTemperatureControlHR(IDFBaseMode
             'note': 'Fraction of time in defrost mode Only applicable if timed defrost control is specified'
         },
     )
-    resistive_defrost_heater_capacity: float | Literal['', 'Autosize'] | None = Field(
+    resistive_defrost_heater_capacity: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default=0.0,
         json_schema_extra={
             'units': 'W',
@@ -5175,15 +5190,15 @@ class CondenserLoop(IDFBaseModel):
     condenser_loop_temperature_setpoint_node_name: str = Field(...)
     maximum_loop_temperature: float = Field(..., json_schema_extra={'units': 'C'})
     minimum_loop_temperature: float = Field(..., json_schema_extra={'units': 'C'})
-    maximum_loop_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_loop_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     minimum_loop_flow_rate: float | None = Field(
         default=0.0, json_schema_extra={'units': 'm3/s'}
     )
-    condenser_loop_volume: float | Literal['', 'Autocalculate'] | None = Field(
-        default='Autocalculate', json_schema_extra={'units': 'm3'}
-    )
+    condenser_loop_volume: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(default='Autocalculate', json_schema_extra={'units': 'm3'})
     condenser_side_inlet_node_name: str = Field(...)
     condenser_side_outlet_node_name: str = Field(...)
     condenser_side_branch_list_name: BranchListsRef = Field(
@@ -5615,9 +5630,9 @@ class ControllerWaterCoil(IDFBaseModel):
     controller_convergence_tolerance: float | Literal['', 'Autosize'] | None = Field(
         default='Autosize', json_schema_extra={'units': 'deltaC'}
     )
-    maximum_actuated_flow: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    maximum_actuated_flow: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     minimum_actuated_flow: float | None = Field(
         default=0.0, ge=0.0, json_schema_extra={'units': 'm3/s'}
     )
@@ -7245,17 +7260,17 @@ class HeatExchangerAirToAirFlatPlate(IDFBaseModel):
             'note': 'Ratio of h*A for supply side to h*A for exhaust side'
         },
     )
-    nominal_supply_air_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    nominal_supply_air_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     nominal_supply_air_inlet_temperature: float = Field(
         ..., json_schema_extra={'units': 'C'}
     )
     nominal_supply_air_outlet_temperature: float = Field(
         ..., json_schema_extra={'units': 'C'}
     )
-    nominal_secondary_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    nominal_secondary_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     nominal_secondary_air_inlet_temperature: float = Field(
         ..., json_schema_extra={'units': 'C'}
@@ -7295,8 +7310,8 @@ class HeatExchangerAirToAirSensibleAndLatent(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    nominal_supply_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    nominal_supply_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     sensible_effectiveness_at_100_heating_air_flow: float | None = Field(
         default=0.0, ge=0.0, le=1.0, json_schema_extra={'units': 'dimensionless'}
@@ -7530,16 +7545,18 @@ class HeatExchangerDesiccantBalancedFlowPerformanceDataType1(IDFBaseModel):
     )
     _provider_fields: ClassVar[frozenset[str]] = frozenset({'name'})
     name: str = Field(...)
-    nominal_air_flow_rate: float | Literal['Autosize'] | None = Field(
-        default=None,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'Air flow rate at nominal conditions (assumed to be the same for both sides of the heat exchanger).',
-        },
+    nominal_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] | None = (
+        Field(
+            default=None,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'Air flow rate at nominal conditions (assumed to be the same for both sides of the heat exchanger).',
+            },
+        )
     )
-    nominal_air_face_velocity: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm/s'}
-    )
+    nominal_air_face_velocity: (
+        Annotated[float, Le(6.0), Gt(0.0)] | Literal['Autosize']
+    ) = Field(..., json_schema_extra={'units': 'm/s'})
     nominal_electric_power: float | None = Field(
         default=0.0,
         ge=0.0,
@@ -7675,14 +7692,14 @@ class HumidifierSteamElectric(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    rated_capacity: float | Literal['Autosize'] | None = Field(
+    rated_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'Capacity is m3/s of water at 5.05 C',
         },
     )
-    rated_power: float | Literal['Autosize'] | None = Field(
+    rated_power: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -7735,14 +7752,14 @@ class HumidifierSteamGas(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    rated_capacity: float | Literal['Autosize'] | None = Field(
+    rated_capacity: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
             'note': 'Capacity is m3/s of water at 5.05 C The nominal full capacity water addition rate in m3/s of water at 5.05 C',
         },
     )
-    rated_gas_use_rate: float | Literal['Autosize'] | None = Field(
+    rated_gas_use_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None,
         json_schema_extra={
             'units': 'W',
@@ -8229,15 +8246,15 @@ class PlantLoop(IDFBaseModel):
     loop_temperature_setpoint_node_name: str = Field(...)
     maximum_loop_temperature: float = Field(..., json_schema_extra={'units': 'C'})
     minimum_loop_temperature: float = Field(..., json_schema_extra={'units': 'C'})
-    maximum_loop_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_loop_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     minimum_loop_flow_rate: float | None = Field(
         default=0.0, json_schema_extra={'units': 'm3/s'}
     )
-    plant_loop_volume: float | Literal['', 'Autocalculate'] | None = Field(
-        default='Autocalculate', json_schema_extra={'units': 'm3'}
-    )
+    plant_loop_volume: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(default='Autocalculate', json_schema_extra={'units': 'm3'})
     plant_side_inlet_node_name: str = Field(...)
     plant_side_outlet_node_name: str = Field(...)
     plant_side_branch_list_name: BranchListsRef = Field(

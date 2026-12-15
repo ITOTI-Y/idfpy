@@ -160,6 +160,35 @@ def _format_literal(values: list) -> str:
     return f'Literal[{", ".join(repr(v) for v in values)}]'
 
 
+def _bounded_type(spec: FieldSpec) -> str:
+    """Python type of a scalar spec, with its numeric bounds attached.
+
+    A bounded number becomes ``Annotated[float, Gt(0)]``, which keeps the
+    bound on that type alone when it sits inside a union or a list.
+    """
+    base = _json_type_to_python(spec.field_type)
+    bounds = [
+        f'{constraint}({value})'
+        for constraint, value in (
+            ('Ge', spec.minimum),
+            ('Le', spec.maximum),
+            ('Gt', spec.exclusive_minimum),
+            ('Lt', spec.exclusive_maximum),
+        )
+        if value is not None
+    ]
+    if not bounds:
+        return base
+    return f'Annotated[{base}, {", ".join(bounds)}]'
+
+
+def _anyof_branch_type(spec: FieldSpec) -> str:
+    """Type of one anyOf alternative."""
+    if spec.enum_values:
+        return _format_literal(spec.enum_values)
+    return _bounded_type(spec)
+
+
 def _get_base_type_annotation(spec: FieldSpec) -> str:
     """Get base type annotation without optional suffix.
 
@@ -176,20 +205,7 @@ def _get_base_type_annotation(spec: FieldSpec) -> str:
         has_null = any(s.field_type == 'null' for s in spec.anyof_specs)
         non_null_types = [s for s in spec.anyof_specs if s.field_type != 'null']
 
-        if len(non_null_types) == 1:
-            base = _json_type_to_python(non_null_types[0].field_type)
-            if non_null_types[0].enum_values:
-                base = _format_literal(non_null_types[0].enum_values)
-            return f'{base} | None' if has_null else base
-
-        types = []
-        for s in non_null_types:
-            if s.enum_values:
-                types.append(_format_literal(s.enum_values))
-            else:
-                types.append(_json_type_to_python(s.field_type))
-
-        type_str = ' | '.join(types)
+        type_str = ' | '.join(_anyof_branch_type(s) for s in non_null_types)
         return f'{type_str} | None' if has_null else type_str
 
     if spec.field_type == 'array':
@@ -203,8 +219,7 @@ def _get_base_type_annotation(spec: FieldSpec) -> str:
                     _generate_nested_class_name(spec.name),
                 )
                 return f'list[{item_class}]'
-            item_type = _json_type_to_python(spec.items_spec.field_type)
-            return f'list[{item_type}]'
+            return f'list[{_bounded_type(spec.items_spec)}]'
         return 'list[Any]'
 
     return _json_type_to_python(spec.field_type)
@@ -345,6 +360,14 @@ def _get_structure_signature(fields: list[FieldSpec]) -> str:
                 if alt.enum_values:
                     alt_enum_strings = [str(v) for v in alt.enum_values]
                     alt_parts.append('enum=' + '|'.join(sorted(alt_enum_strings)))
+                for label, bound in (
+                    ('min', alt.minimum),
+                    ('max', alt.maximum),
+                    ('gt', alt.exclusive_minimum),
+                    ('lt', alt.exclusive_maximum),
+                ):
+                    if bound is not None:
+                        alt_parts.append(f'{label}={bound}')
                 anyof_sigs.append(';'.join(alt_parts))
             parts.append('anyof=' + '|'.join(sorted(anyof_sigs)))
 

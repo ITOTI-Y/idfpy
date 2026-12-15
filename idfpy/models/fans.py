@@ -7,8 +7,9 @@ Group: Fans
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -62,10 +63,10 @@ class FanComponentModel(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    maximum_flow_rate: float | Literal['Autosize'] | None = Field(
+    maximum_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'm3/s'}
     )
-    minimum_flow_rate: float | Literal['Autosize'] | None = Field(
+    minimum_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'm3/s'}
     )
     fan_sizing_factor: float | None = Field(
@@ -111,13 +112,15 @@ class FanComponentModel(IDFBaseModel):
             'note': 'Corresponds to maximum ratio between fan airflow and fan shaft rotational speed for specified fan wheel diameter Determined from fan performance data'
         },
     )
-    motor_fan_pulley_ratio: float | Literal['', 'Autosize'] | None = Field(
+    motor_fan_pulley_ratio: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default=1.0,
         json_schema_extra={
             'note': 'Ratio of motor pulley diameter to fan pulley diameter'
         },
     )
-    belt_maximum_torque: float | Literal['Autosize'] = Field(
+    belt_maximum_torque: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'N-m',
@@ -147,7 +150,7 @@ class FanComponentModel(IDFBaseModel):
             'note': 'Maximum rotational speed of fan motor shaft',
         },
     )
-    maximum_motor_output_power: float | Literal['Autosize'] = Field(
+    maximum_motor_output_power: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={
             'units': 'W',
@@ -175,7 +178,7 @@ class FanComponentModel(IDFBaseModel):
             'note': 'Efficiency depends on fraction of full-load motor speed Efficiency depends on  fraction of full-load motor input power If field blank, then assumes constant VFD efficiency (0.97)'
         },
     )
-    maximum_vfd_output_power: float | Literal['Autosize'] = Field(
+    maximum_vfd_output_power: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ...,
         json_schema_extra={'units': 'W', 'note': 'Maximum power input to motor by VFD'},
     )
@@ -466,7 +469,7 @@ class FanConstantVolume(IDFBaseModel):
     )
     fan_total_efficiency: float | None = Field(default=0.7, le=1.0, gt=0.0)
     pressure_rise: float = Field(..., json_schema_extra={'units': 'Pa'})
-    maximum_flow_rate: float | Literal['Autosize'] | None = Field(
+    maximum_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'm3/s'}
     )
     motor_efficiency: float | None = Field(default=0.9, le=1.0, gt=0.0)
@@ -515,7 +518,7 @@ class FanOnOff(IDFBaseModel):
     )
     fan_total_efficiency: float | None = Field(default=0.6, le=1.0, gt=0.0)
     pressure_rise: float = Field(..., json_schema_extra={'units': 'Pa'})
-    maximum_flow_rate: float | Literal['Autosize'] | None = Field(
+    maximum_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'm3/s'}
     )
     motor_efficiency: float | None = Field(default=0.8, le=1.0, gt=0.0)
@@ -592,7 +595,7 @@ class FanPerformanceNightVentilation(IDFBaseModel):
     )
     fan_total_efficiency: float = Field(..., le=1.0, gt=0.0)
     pressure_rise: float = Field(..., json_schema_extra={'units': 'Pa'})
-    maximum_flow_rate: float | Literal['Autosize'] | None = Field(
+    maximum_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'm3/s'}
     )
     motor_efficiency: float = Field(..., le=1.0, gt=0.0)
@@ -635,8 +638,8 @@ class FanSystemModel(IDFBaseModel):
     )
     air_inlet_node_name: str = Field(...)
     air_outlet_node_name: str = Field(...)
-    design_maximum_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    design_maximum_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     speed_control_method: Literal['', 'Continuous', 'Discrete'] | None = Field(
         default='Discrete'
@@ -776,7 +779,7 @@ class FanVariableVolume(IDFBaseModel):
     )
     fan_total_efficiency: float | None = Field(default=0.7, le=1.0, gt=0.0)
     pressure_rise: float = Field(..., json_schema_extra={'units': 'Pa'})
-    maximum_flow_rate: float | Literal['Autosize'] | None = Field(
+    maximum_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] | None = Field(
         default=None, json_schema_extra={'units': 'm3/s'}
     )
     fan_power_minimum_flow_rate_input_method: (

@@ -7,8 +7,9 @@ Group: Zone HVAC Air Loop Terminal Units
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -75,7 +76,7 @@ class AirTerminalDualDuctConstantVolume(IDFBaseModel):
     )
     hot_air_inlet_node_name: str = Field(...)
     cold_air_inlet_node_name: str = Field(...)
-    maximum_air_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
 
@@ -111,8 +112,8 @@ class AirTerminalDualDuctVAV(IDFBaseModel):
     )
     hot_air_inlet_node_name: str = Field(...)
     cold_air_inlet_node_name: str = Field(...)
-    maximum_damper_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    maximum_damper_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     zone_minimum_air_flow_fraction: float | None = Field(
         default=0.2,
@@ -195,12 +196,14 @@ class AirTerminalDualDuctVAVOutdoorAir(IDFBaseModel):
     )
     outdoor_air_inlet_node_name: str = Field(...)
     recirculated_air_inlet_node_name: str | None = Field(default=None)
-    maximum_terminal_air_flow_rate: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'units': 'm3/s',
-            'note': 'If autosized this is the sum of flow needed for cooling and maximum required outdoor air',
-        },
+    maximum_terminal_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'units': 'm3/s',
+                'note': 'If autosized this is the sum of flow needed for cooling and maximum required outdoor air',
+            },
+        )
     )
     design_specification_outdoor_air_object_name: (
         DSOASpaceListNamesRef | DesignSpecificationOutdoorAirNamesRef
@@ -264,17 +267,17 @@ class AirTerminalSingleDuctConstantVolumeCooledBeam(IDFBaseModel):
     supply_air_outlet_node_name: str = Field(...)
     chilled_water_inlet_node_name: str = Field(...)
     chilled_water_outlet_node_name: str = Field(...)
-    supply_air_volumetric_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
-    maximum_total_chilled_water_volumetric_flow_rate: (
-        float | Literal['', 'Autosize'] | None
+    supply_air_volumetric_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
     ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
-    number_of_beams: int | Literal['', 'Autosize'] | None = Field(
+    maximum_total_chilled_water_volumetric_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
+    number_of_beams: Annotated[int, Gt(0.0)] | Literal['', 'Autosize'] | None = Field(
         default='Autosize',
         json_schema_extra={'note': 'Number of individual beam units in the zone'},
     )
-    beam_length: float | Literal['', 'Autosize'] | None = Field(
+    beam_length: Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None = Field(
         default='Autosize',
         json_schema_extra={'units': 'm', 'note': 'Length of an individual beam unit'},
     )
@@ -301,9 +304,9 @@ class AirTerminalSingleDuctConstantVolumeCooledBeam(IDFBaseModel):
     )
     model_parameter_k1: float | None = Field(default=0.0057, ge=0.0)
     model_parameter_n: float | None = Field(default=0.4, ge=0.0)
-    coefficient_of_induction_kin: float | Literal['', 'Autocalculate'] | None = Field(
-        default='Autocalculate'
-    )
+    coefficient_of_induction_kin: (
+        Annotated[float, Ge(0.0), Le(4.0)] | Literal['', 'Autocalculate'] | None
+    ) = Field(default='Autocalculate')
     leaving_pipe_inside_diameter: float | None = Field(
         default=0.0145, gt=0.0, json_schema_extra={'units': 'm'}
     )
@@ -387,16 +390,18 @@ class AirTerminalSingleDuctConstantVolumeFourPipeBeam(IDFBaseModel):
             'note': 'Name of the plant system node for hot water leaving the beam.'
         },
     )
-    design_primary_air_volume_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
-    design_chilled_water_volume_flow_rate: float | Literal['', 'Autosize'] | None = (
-        Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
-    )
-    design_hot_water_volume_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
-    zone_total_beam_length: float | Literal['', 'Autosize'] | None = Field(
+    design_primary_air_volume_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
+    design_chilled_water_volume_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
+    design_hot_water_volume_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
+    zone_total_beam_length: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'm',
@@ -635,8 +640,8 @@ class AirTerminalSingleDuctConstantVolumeFourPipeInduction(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    maximum_total_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    maximum_total_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     induction_ratio: float | None = Field(
         default=2.5,
@@ -761,7 +766,7 @@ class AirTerminalSingleDuctConstantVolumeNoReheat(IDFBaseModel):
             'note': 'This is an air outlet node from the air distribution unit. This node name should be one of the supply air inlet node names of a zone served by this component.'
         },
     )
-    maximum_air_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     design_specification_outdoor_air_object_name: (
@@ -823,7 +828,7 @@ class AirTerminalSingleDuctConstantVolumeReheat(IDFBaseModel):
     )
     air_outlet_node_name: str = Field(...)
     air_inlet_node_name: str = Field(...)
-    maximum_air_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     reheat_coil_object_type: Literal[
@@ -835,7 +840,9 @@ class AirTerminalSingleDuctConstantVolumeReheat(IDFBaseModel):
     reheat_coil_name: HeatingCoilNameRef = Field(
         ..., json_schema_extra={'object_list': ['HeatingCoilName']}
     )
-    maximum_hot_water_or_steam_flow_rate: float | Literal['Autosize'] | None = Field(
+    maximum_hot_water_or_steam_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -1001,23 +1008,27 @@ class AirTerminalSingleDuctParallelPIUReheat(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    maximum_primary_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    maximum_primary_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
-    maximum_secondary_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    maximum_secondary_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
-    minimum_primary_air_flow_fraction: float | Literal['Autosize'] = Field(
+    minimum_primary_air_flow_fraction: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'note': "When set to autosize, the calculated air flow is determined based on the System Outdoor Air Method used in the air loop's Sizing:System object."
         },
     )
-    fan_on_flow_fraction: float | Literal['Autosize'] = Field(
-        ...,
-        json_schema_extra={
-            'note': 'the fraction of the primary air flow at which fan turns on'
-        },
+    fan_on_flow_fraction: Annotated[float, Ge(0.0), Le(1.0)] | Literal['Autosize'] = (
+        Field(
+            ...,
+            json_schema_extra={
+                'note': 'the fraction of the primary air flow at which fan turns on'
+            },
+        )
     )
     supply_air_inlet_node_name: str | None = Field(default=None)
     secondary_air_inlet_node_name: str | None = Field(default=None)
@@ -1188,13 +1199,15 @@ class AirTerminalSingleDuctSeriesPIUReheat(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    maximum_air_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
-    maximum_primary_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    maximum_primary_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
-    minimum_primary_air_flow_fraction: float | Literal['Autosize'] = Field(
+    minimum_primary_air_flow_fraction: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['Autosize']
+    ) = Field(
         ...,
         json_schema_extra={
             'note': "When set to autosize, the calculated air flow is determined based on the System Outdoor Air Method used in the air loop's Sizing:System object."
@@ -1339,7 +1352,7 @@ class AirTerminalSingleDuctVAVHeatAndCoolNoReheat(IDFBaseModel):
         },
     )
     air_inlet_node_name: str = Field(...)
-    maximum_air_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     zone_minimum_air_flow_fraction: float = Field(
@@ -1400,7 +1413,7 @@ class AirTerminalSingleDuctVAVHeatAndCoolReheat(IDFBaseModel):
             'note': 'the inlet node to the terminal unit and the damper'
         },
     )
-    maximum_air_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_air_flow_rate: Annotated[float, Gt(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     zone_minimum_air_flow_fraction: float = Field(
@@ -1415,7 +1428,9 @@ class AirTerminalSingleDuctVAVHeatAndCoolReheat(IDFBaseModel):
     reheat_coil_name: HeatingCoilNameRef = Field(
         ..., json_schema_extra={'object_list': ['HeatingCoilName']}
     )
-    maximum_hot_water_or_steam_flow_rate: float | Literal['Autosize'] | None = Field(
+    maximum_hot_water_or_steam_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -1508,7 +1523,7 @@ class AirTerminalSingleDuctVAVNoReheat(IDFBaseModel):
     )
     air_outlet_node_name: str = Field(...)
     air_inlet_node_name: str = Field(...)
-    maximum_air_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     zone_minimum_air_flow_input_method: (
@@ -1627,7 +1642,7 @@ class AirTerminalSingleDuctVAVReheat(IDFBaseModel):
             'note': 'the inlet node to the terminal unit and the damper'
         },
     )
-    maximum_air_flow_rate: float | Literal['Autosize'] = Field(
+    maximum_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = Field(
         ..., json_schema_extra={'units': 'm3/s'}
     )
     zone_minimum_air_flow_input_method: (
@@ -1667,7 +1682,9 @@ class AirTerminalSingleDuctVAVReheat(IDFBaseModel):
     reheat_coil_name: HeatingCoilNameRef = Field(
         ..., json_schema_extra={'object_list': ['HeatingCoilName']}
     )
-    maximum_hot_water_or_steam_flow_rate: float | Literal['Autosize'] | None = Field(
+    maximum_hot_water_or_steam_flow_rate: (
+        Annotated[float, Ge(0.0)] | Literal['Autosize'] | None
+    ) = Field(
         default=None,
         json_schema_extra={
             'units': 'm3/s',
@@ -1820,11 +1837,11 @@ class AirTerminalSingleDuctVAVReheatVariableSpeedFan(IDFBaseModel):
             'note': 'Availability schedule name for this system. Schedule value > 0 means the system is available. If this field is blank, the system is always available.',
         },
     )
-    maximum_cooling_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    maximum_cooling_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
-    maximum_heating_air_flow_rate: float | Literal['Autosize'] = Field(
-        ..., json_schema_extra={'units': 'm3/s'}
+    maximum_heating_air_flow_rate: Annotated[float, Ge(0.0)] | Literal['Autosize'] = (
+        Field(..., json_schema_extra={'units': 'm3/s'})
     )
     zone_minimum_air_flow_fraction: float = Field(
         ...,
@@ -2057,9 +2074,9 @@ class ZoneHVACExhaustControl(IDFBaseModel):
     outlet_node_name: str = Field(
         ..., json_schema_extra={'note': 'Outlet node name for the exhaust'}
     )
-    design_exhaust_flow_rate: float | Literal['', 'Autosize'] | None = Field(
-        default='Autosize', json_schema_extra={'units': 'm3/s'}
-    )
+    design_exhaust_flow_rate: (
+        Annotated[float, Gt(0.0)] | Literal['', 'Autosize'] | None
+    ) = Field(default='Autosize', json_schema_extra={'units': 'm3/s'})
     flow_control_type: Literal['', 'FollowSupply', 'Scheduled'] | None = Field(
         default='Scheduled',
         json_schema_extra={'note': 'Control type of the zone exhaust flow'},

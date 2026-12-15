@@ -7,8 +7,9 @@ Group: Zone HVAC Equipment Connections
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal  # noqa: F401
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal  # noqa: F401
 
+from annotated_types import Ge, Gt, Le, Lt  # noqa: F401
 from pydantic import Field
 
 from ._base import IDFBaseModel
@@ -69,7 +70,9 @@ class SpaceHVACZoneEquipmentMixerSpacesItem(IDFBaseModel):
     space_name: SpaceNamesRef = Field(
         ..., json_schema_extra={'object_list': ['SpaceNames']}
     )
-    space_fraction: float | Literal['', 'Autosize'] | None = Field(
+    space_fraction: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'dimensionless',
@@ -100,7 +103,9 @@ class SpaceHVACZoneEquipmentSplitterSpacesItem(IDFBaseModel):
     space_name: SpaceNamesRef = Field(
         ..., json_schema_extra={'object_list': ['SpaceNames']}
     )
-    space_fraction: float | Literal['', 'Autosize'] | None = Field(
+    space_fraction: (
+        Annotated[float, Ge(0.0), Le(1.0)] | Literal['', 'Autosize'] | None
+    ) = Field(
         default='Autosize',
         json_schema_extra={
             'units': 'dimensionless',
