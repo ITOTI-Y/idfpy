@@ -58,6 +58,7 @@ class IDFBaseModel(BaseModel):
         extra='forbid',
         validate_assignment=True,
         str_strip_whitespace=True,
+        defer_build=True,
     )
 
     _idf_object_type: ClassVar[str] = ''
