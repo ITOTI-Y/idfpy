@@ -3,153 +3,233 @@ name: Release EnergyPlus Version
 on:
   workflow_dispatch:
     inputs:
-      ep_version:
-        description: "EnergyPlus version to target (e.g. 23.2.0)"
-        required: true
+      patch:
+        description: "idfpy patch number shared by all versions (empty = highest existing + 1)"
+        required: false
         type: string
-      release_version:
-        description: "idfpy release version (PEP 440, e.g. 23.2.0 or 23.2.0.post1)"
-        required: true
+      ep_versions:
+        description: "EnergyPlus versions, space separated (empty = every release/ep-* branch)"
+        required: false
         type: string
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
+
+concurrency:
+  group: idfpy-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  release:
+  prepare:
     runs-on: ubuntu-latest
-    environment: pypi
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref_name }}
           fetch-depth: 0
 
-      - name: Resolve EnergyPlus asset and target refs
-        id: ver
+      - name: Plan releases
+        id: plan
+        env:
+          PATCH: ${{ inputs.patch }}
+          EP_VERSIONS: ${{ inputs.ep_versions }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != "master" ]; then
+            echo "::error::Run this workflow from master, not ${GITHUB_REF_NAME}"
+            exit 1
+          fi
+
+          if [ -z "$EP_VERSIONS" ]; then
+            EP_VERSIONS=$(git for-each-ref --format='%(refname:short)' \
+              'refs/remotes/origin/release/ep-*' | sed 's#^origin/release/ep-##' | sort -V)
+          fi
+          if [ -z "$PATCH" ]; then
+            LAST=$(git tag -l 'v*' \
+              | sed -nE 's/^v[0-9]+\.[0-9]+\.([0-9]+)$/\1/p' | sort -n | tail -1)
+            PATCH=$((${LAST:--1} + 1))
+          fi
+          if ! [[ "$PATCH" =~ ^(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Invalid patch number: ${PATCH}"
+            exit 1
+          fi
+
+          PUBLISHED=$(curl -fsS https://pypi.org/pypi/idfpy/json | jq -r '.releases | keys[]')
+          ROWS='[]'
+          for EP in $EP_VERSIONS; do
+            if ! [[ "$EP" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Invalid EnergyPlus version: ${EP}"
+              exit 1
+            fi
+            RELEASE="${EP%.*}.${PATCH}"
+            if grep -Fxq "$RELEASE" <<< "$PUBLISHED"; then
+              echo "::error::idfpy ${RELEASE} already exists on PyPI"
+              exit 1
+            fi
+            if git rev-parse -q --verify "refs/tags/v${RELEASE}" > /dev/null; then
+              echo "::error::Tag v${RELEASE} already exists"
+              exit 1
+            fi
+            ROWS=$(jq -c --arg ep "$EP" --arg release "$RELEASE" \
+              '. + [{ep: $ep, release: $release}]' <<< "$ROWS")
+          done
+          if [ "$(jq 'length' <<< "$ROWS")" -eq 0 ]; then
+            echo "::error::No EnergyPlus versions to release"
+            exit 1
+          fi
+          if [ "$(jq '[.[].release] | unique | length' <<< "$ROWS")" -ne "$(jq 'length' <<< "$ROWS")" ]; then
+            echo "::error::Two EnergyPlus versions map to the same idfpy version"
+            exit 1
+          fi
+
+          echo "matrix={\"include\":${ROWS}}" >> "$GITHUB_OUTPUT"
+          jq -r '.[] | "- EnergyPlus \(.ep) -> idfpy \(.release)"' <<< "$ROWS" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    env:
+      EP_VERSION: ${{ matrix.ep }}
+      RELEASE_VERSION: ${{ matrix.release }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        id: schema
+        with:
+          path: Energy+.schema.epJSON
+          key: ep-schema-${{ matrix.ep }}
+
+      - name: Download schema
+        if: steps.schema.outputs.cache-hit != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          EP_VERSION="${{ inputs.ep_version }}"
-          RELEASE_VERSION="${{ inputs.release_version }}"
-          TAG="v${RELEASE_VERSION}"
-          BRANCH="release/ep-${EP_VERSION}"
-
-          RELEASE_JSON=$(gh api "repos/NREL/EnergyPlus/releases/tags/v${EP_VERSION}")
-          ASSET_URL=$(echo "$RELEASE_JSON" | jq -r '
-            .assets[]
-            | select(.name | test("Linux-Ubuntu24\\.04-x86_64\\.tar\\.gz$"))
-            | .browser_download_url
-          ')
-          if [ -z "$ASSET_URL" ]; then
-            ASSET_URL=$(echo "$RELEASE_JSON" | jq -r '
-              .assets[]
-              | select(.name | test("Linux.*x86_64\\.tar\\.gz$"))
-              | .browser_download_url
-            ' | head -1)
-          fi
-          if [ -z "$ASSET_URL" ]; then
-            echo "::error::No Linux x86_64 schema asset found for EnergyPlus ${EP_VERSION}"
+          URL=$(gh api "repos/NREL/EnergyPlus/releases/tags/v${EP_VERSION}" --jq \
+            '[.assets[] | select(.name | test("Linux.*x86_64\\.tar\\.gz$"))][0].browser_download_url // empty')
+          if [ -z "$URL" ]; then
+            echo "::error::No Linux x86_64 asset found for EnergyPlus ${EP_VERSION}"
             exit 1
           fi
-
-          {
-            echo "ep_version=$EP_VERSION"
-            echo "release_version=$RELEASE_VERSION"
-            echo "tag=$TAG"
-            echo "branch=$BRANCH"
-            echo "asset_url=$ASSET_URL"
-          } >> "$GITHUB_OUTPUT"
-          echo "EnergyPlus $EP_VERSION -> idfpy $TAG on $BRANCH"
-
-      - name: Inspect existing tag and PyPI release
-        id: check
-        run: |
-          TAG="${{ steps.ver.outputs.tag }}"
-          VERSION="${{ steps.ver.outputs.release_version }}"
-
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
-            "https://pypi.org/pypi/idfpy/${VERSION}/json")
-          if [ "$HTTP_CODE" = "200" ]; then
-            echo "::error::PyPI release idfpy==${VERSION} already exists; bump release_version"
-            exit 1
-          fi
-
-          TAG_EXISTS=false
-          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
-            echo "::warning::Remote tag $TAG already exists; skipping git push, only re-publishing to PyPI"
-            TAG_EXISTS=true
-          fi
-          echo "tag_exists=$TAG_EXISTS" >> "$GITHUB_OUTPUT"
-
-      - name: Checkout existing tag for re-publish
-        if: steps.check.outputs.tag_exists == 'true'
-        run: |
-          TAG="${{ steps.ver.outputs.tag }}"
-          git fetch --tags origin "refs/tags/$TAG"
-          git checkout "tags/$TAG"
-
-      - name: Download schema
-        if: steps.check.outputs.tag_exists == 'false'
-        run: |
-          curl -fL -o ep.tar.gz "${{ steps.ver.outputs.asset_url }}"
-          tar -xzf ep.tar.gz --wildcards '*/Energy+.schema.epJSON' --strip-components=1
+          curl -fL -o ep.tar.gz "$URL"
+          tar -xzf ep.tar.gz --wildcards --strip-components=1 '*/Energy+.schema.epJSON'
           rm ep.tar.gz
-          ls -lh 'Energy+.schema.epJSON'
 
-      - uses: astral-sh/setup-uv@v4
+      - uses: astral-sh/setup-uv@v10.2.0
 
       - name: Generate models
-        if: steps.check.outputs.tag_exists == 'false'
         run: |
           uv sync --all-groups
           uv run idfpy codegen --schema 'Energy+.schema.epJSON' --output idfpy/models
           uv run ruff check --fix .
           uv run ruff format .
           uv run ty check .
-          rm 'Energy+.schema.epJSON'
 
       - name: Run tests
-        if: steps.check.outputs.tag_exists == 'false'
         run: uv run pytest tests/ -v
 
-      - name: Set package version
-        if: steps.check.outputs.tag_exists == 'false'
+      - name: Update version metadata
         run: |
-          VERSION="${{ steps.ver.outputs.release_version }}"
-          sed -i "s/^version = .*/version = \"${VERSION}\"/" pyproject.toml
+          MAJOR_MINOR="${EP_VERSION%.*}"
+          OBJ_COUNT=$(grep -rh '_idf_object_type: ClassVar' idfpy/models/*.py | grep -cv '_base.py')
+          REF_COUNT=$(grep -c 'Ref = Annotated' idfpy/models/_refs.py)
+          PROP_COUNT=$(grep -rh '^    @property$' idfpy/models/*.py | grep -cv '_base.py')
 
-      - name: Push release branch and tag
-        if: steps.check.outputs.tag_exists == 'false'
+          sed -i "s/^version = .*/version = \"${RELEASE_VERSION}\"/" pyproject.toml
+          sed -Ei \
+            -e "s|EnergyPlus-[0-9.]+-orange|EnergyPlus-${MAJOR_MINOR}-orange|" \
+            -e "s|\[!\[EnergyPlus [0-9.]+\]|[![EnergyPlus ${MAJOR_MINOR}]|" \
+            -e "s|version \*\*[0-9.]+\*\*|version **${EP_VERSION}**|" \
+            -e "s|\*\*[0-9]+\+? object types\*\*|**${OBJ_COUNT} object types**|" \
+            -e "s|\*\*[0-9]+ reference types\*\*|**${REF_COUNT} reference types**|" \
+            -e "s|✅ [0-9]+ ref groups|✅ ${REF_COUNT} ref groups|" \
+            -e "s|✅ [0-9]+ properties|✅ ${PROP_COUNT} properties|" \
+            README.md
+
+      - name: Commit, tag and build
         run: |
-          EP_VERSION="${{ steps.ver.outputs.ep_version }}"
-          TAG="${{ steps.ver.outputs.tag }}"
-          BRANCH="${{ steps.ver.outputs.branch }}"
-
+          BRANCH="release/ep-${EP_VERSION}"
+          TAG="v${RELEASE_VERSION}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          # Capture codegen + version bump before switching branch
-          git stash push --include-untracked -m "release-${TAG}"
-
-          # Always rebuild the EP support branch on top of the triggering branch
-          if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
-            git fetch origin "$BRANCH"
-          fi
-          git switch -C "$BRANCH" origin/${{ github.ref_name }}
-
-          git stash pop
-
-          git add -A
+          git switch -C "$BRANCH"
+          git add -A -- ':!Energy+.schema.epJSON'
           git commit -m "feat(models): release ${TAG} for EnergyPlus ${EP_VERSION}"
           git tag -a "$TAG" -m "idfpy ${TAG} (EnergyPlus ${EP_VERSION})"
 
-          git push origin "$BRANCH" --force-with-lease
-          git push origin "$TAG"
+          rm 'Energy+.schema.epJSON'
+          uv build
+          rm -f dist/.gitignore
+          mkdir bundle
+          git bundle create "bundle/${EP_VERSION}.bundle" "$BRANCH" "$TAG" "^${GITHUB_SHA}"
 
-      - name: Build distribution
-        run: uv build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.ep }}
+          path: dist/
+          if-no-files-found: error
 
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-${{ matrix.ep }}
+          path: bundle/
+          if-no-files-found: error
+
+  push:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bundle-*
+          path: bundles
+          merge-multiple: true
+
+      # --atomic: either every branch and tag is updated, or none.
+      - name: Push release branches and tags
+        run: |
+          REFS=()
+          for FILE in bundles/*.bundle; do
+            git fetch "$FILE" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+            while read -r _ REF; do
+              if [[ "$REF" == refs/heads/* ]]; then
+                REFS+=("+${REF}:${REF}")
+              else
+                REFS+=("${REF}:${REF}")
+              fi
+            done < <(git bundle list-heads "$FILE")
+          done
+          git push --atomic origin "${REFS[@]}"
+
+  publish:
+    needs: push
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      # skip-existing lets "Re-run failed jobs" finish a partial upload.
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
